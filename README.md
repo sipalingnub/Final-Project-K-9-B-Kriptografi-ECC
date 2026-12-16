@@ -29,7 +29,8 @@ FP/
 ├── docs/
 │   ├── 01_KONSEP_ECC.md     # Ringkasan konsep untuk dipahami & dijelaskan ulang
 │   ├── 02_LAPORAN.md        # Draft laporan lengkap
-│   └── 03_SKRIP_VIDEO.md    # Skrip narasi + time-breakdown (≤ 5 menit)
+│   ├── 03_SKRIP_VIDEO.md    # Skrip narasi + time-breakdown (≤ 5 menit)
+│   └── 04_PANDUAN_DEMO_DAN_TEORI.md # Dasar teori, glosarium, algoritma, dan langkah demo
 ├── requirements.txt
 └── pytest.ini
 ```
