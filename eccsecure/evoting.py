@@ -249,6 +249,8 @@ class Election:
             raise BallotRejected("Tanda tangan ECDSA pemilih tidak valid")
         if len(ballot["ciphertexts"]) != len(self.candidates):
             raise BallotRejected("Jumlah slot tidak sesuai jumlah kandidat")
+        if len(ballot["proofs01"]) != len(self.candidates):  # zip() di bawah berhenti diam-diam bila bukti kurang
+            raise BallotRejected("Jumlah bukti ZK tidak sesuai jumlah kandidat")
         cts = [Ciphertext(dec_point(a), dec_point(b)) for a, b in ballot["ciphertexts"]]
         for j, (ct, pf) in enumerate(zip(cts, ballot["proofs01"])):
             if not verify_01(ct, [int(v, 16) for v in pf], self.Q, _ctx(self.id, vid, j)):
@@ -268,6 +270,8 @@ class Election:
 
     def verify_tally(self, counts: list[int], partials: list[list[dict]]) -> bool:
         """Siapa pun dapat memeriksa hasil: partials[j][i] = dekripsi parsial trustee i untuk kandidat j."""
+        if not len(counts) == len(partials) == len(self.candidates):
+            return False  # hasil harus mencakup semua kandidat
         for j, (ct, count, parts) in enumerate(zip(self.aggregate(), counts, partials)):
             if len(parts) != len(self.trustee_pubs):
                 return False

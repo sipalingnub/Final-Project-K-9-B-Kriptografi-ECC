@@ -21,8 +21,8 @@ FP/
 │   └── cli.py           # CLI: keygen / encrypt / decrypt
 ├── tests/
 │   ├── test_ecc_math.py     # 6 uji: hukum grup, ECDH & ECDLP mainan, kecocokan dengan OpenSSL
-│   ├── test_crypto_core.py  # 20 uji: normal, tampering, kunci salah, pemalsuan, replay, kedaluwarsa
-│   └── test_evoting.py      # 17 uji: homomorfisme, tally, suara curang, double vote, penyalinan suara, rogue-key
+│   ├── test_crypto_core.py  # 22 uji: normal, tampering, kunci salah, pemalsuan, replay, kedaluwarsa
+│   └── test_evoting.py      # 19 uji: homomorfisme, tally, suara curang, double vote, penyalinan suara, rogue-key
 ├── demo.py              # Demo end-to-end untuk video (python demo.py --pause)
 ├── demo_evoting.py      # Demo e-voting untuk video (python demo_evoting.py --pause)
 ├── benchmark.py         # ECC vs RSA: ukuran kunci/tanda tangan & waktu
@@ -46,7 +46,7 @@ pip install -r requirements.txt
 ## Menjalankan
 
 ```bash
-python -m pytest -v          # 43 uji otomatis (±10–20 detik)
+python -m pytest -v          # 47 uji otomatis (±10–20 detik)
 python demo.py               # demo messenger (tambahkan --pause saat merekam video)
 python demo_evoting.py       # demo e-voting ECC ElGamal (±7 detik)
 python benchmark.py          # perbandingan ECC vs RSA

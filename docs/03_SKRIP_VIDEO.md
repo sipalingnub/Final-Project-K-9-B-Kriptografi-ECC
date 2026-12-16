@@ -52,7 +52,7 @@
 > *(Enter, bagian 4–5)* Ciphertext dijumlahkan, lalu tiap trustee mendekripsi parsial hanya totalnya. Hasilnya 2, 3, 1, sama dengan pilihan asli. Siapa pun bisa memverifikasi hasil ini: True. Kalau panitia mengubah angkanya: False."
 
 ### [3:40–4:05] Pengujian & ECC vs RSA
-> *(`python -m pytest -q`, dipercepat)* "Ada 43 uji otomatis, mencakup hukum grup, kecocokan dengan OpenSSL, dan semua skenario serangan pada kedua sistem. Semuanya lulus.
+> *(`python -m pytest -q`, dipercepat)* "Ada 47 uji otomatis, mencakup hukum grup, kecocokan dengan OpenSSL, dan semua skenario serangan pada kedua sistem. Semuanya lulus.
 > *(`python benchmark.py`)* Untuk keamanan 128 bit, ECC cukup 256 bit sedangkan RSA butuh 3072. Kunci publiknya 91 berbanding 422 byte, dan pembangkitan kuncinya ribuan kali lebih cepat."
 
 ### [4:05–4:35] Analisis keamanan & keterbatasan

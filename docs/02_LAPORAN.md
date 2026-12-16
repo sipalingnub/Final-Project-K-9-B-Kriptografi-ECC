@@ -2,7 +2,7 @@
 
 ## Penerapan Elliptic Curve Cryptography pada Pengiriman Pesan/File Terenkripsi (ECDH + ECDSA) dan E-Voting Terverifikasi (ECC ElGamal)
 
-**Kelompok:** Muhammad Khairul Yahya (5027241092), Khosyi Shehab ([NRP])  
+**Kelompok:** Muhammad Khairul Yahya (5027241092), Muhammad Khosyi Syehab (5027241089), Jofanka Al-Kautsar Pangestu Abady (5027241107)  
 **Kelas:** [isi]  
 **Dosen:** [isi]  
 **Tanggal:** [isi]
@@ -11,7 +11,7 @@
 
 ## Abstrak
 
-Laporan ini menyajikan rancangan dan implementasi sistem pengiriman pesan dan file yang menjamin kerahasiaan, integritas, autentikasi pengirim, dan ketahanan terhadap *replay attack* menggunakan Elliptic Curve Cryptography (ECC) pada kurva NIST P-256. Kesepakatan kunci dilakukan dengan Elliptic Curve Diffie–Hellman (ECDH) efemeral, diturunkan menjadi kunci simetris melalui HKDF-SHA256, kemudian dipakai untuk enkripsi terautentikasi AES-256-GCM. Identitas pengirim dijamin oleh tanda tangan ECDSA-SHA256. Selain memakai library `cryptography` (backend OpenSSL), kami mengimplementasikan ulang aritmetika titik (penjumlahan, *doubling*, *double-and-add*) untuk membuktikan bahwa kunci publik dan rahasia bersama yang dihasilkan library identik dengan hasil perhitungan matematis kami. Modul kedua mengimplementasikan *e-voting* dengan ECC ElGamal aditif: suara dienkripsi sebagai $(kG, mG + kQ)$, dijumlahkan secara homomorfik sehingga hanya total yang didekripsi, dengan *zero-knowledge proof* (disjungtif CDS dan Chaum–Pedersen) yang memaksa setiap surat suara berisi tepat satu pilihan bernilai 0/1, serta kunci pemilu yang dibagi ke tiga *trustee*. Sebanyak 43 uji otomatis—mencakup skenario normal, modifikasi data, kunci salah, pemalsuan tanda tangan, *replay*, pesan kedaluwarsa, *invalid-curve point*, suara curang, *double voting*, penyalinan surat suara, manipulasi hasil, dan *rogue-key attack*—seluruhnya lulus. Pengukuran menunjukkan kunci publik P-256 berukuran 91 byte (DER) dibanding 422 byte untuk RSA-3072 pada tingkat keamanan setara, dengan pembangkitan kunci ribuan kali lebih cepat.
+Laporan ini menyajikan rancangan dan implementasi sistem pengiriman pesan dan file yang menjamin kerahasiaan, integritas, autentikasi pengirim, dan ketahanan terhadap *replay attack* menggunakan Elliptic Curve Cryptography (ECC) pada kurva NIST P-256. Kesepakatan kunci dilakukan dengan Elliptic Curve Diffie–Hellman (ECDH) efemeral, diturunkan menjadi kunci simetris melalui HKDF-SHA256, kemudian dipakai untuk enkripsi terautentikasi AES-256-GCM. Identitas pengirim dijamin oleh tanda tangan ECDSA-SHA256. Selain memakai library `cryptography` (backend OpenSSL), kami mengimplementasikan ulang aritmetika titik (penjumlahan, *doubling*, *double-and-add*) untuk membuktikan bahwa kunci publik dan rahasia bersama yang dihasilkan library identik dengan hasil perhitungan matematis kami. Modul kedua mengimplementasikan *e-voting* dengan ECC ElGamal aditif: suara dienkripsi sebagai $(kG, mG + kQ)$, dijumlahkan secara homomorfik sehingga hanya total yang didekripsi, dengan *zero-knowledge proof* (disjungtif CDS dan Chaum–Pedersen) yang memaksa setiap surat suara berisi tepat satu pilihan bernilai 0/1, serta kunci pemilu yang dibagi ke tiga *trustee*. Sebanyak 47 uji otomatis—mencakup skenario normal, modifikasi data, kunci salah, pemalsuan tanda tangan, *replay*, pesan kedaluwarsa, *invalid-curve point*, suara curang, penghapusan bukti ZK, *double voting*, penyalinan surat suara, manipulasi hasil, dan *rogue-key attack*—seluruhnya lulus. Pengukuran menunjukkan kunci publik P-256 berukuran 91 byte (DER) dibanding 422 byte untuk RSA-3072 pada tingkat keamanan setara, dengan pembangkitan kunci ribuan kali lebih cepat.
 
 **Kata kunci:** ECC, P-256, ECDH, ECDSA, ECIES, ECC ElGamal, enkripsi homomorfik, zero-knowledge proof, e-voting.
 
@@ -138,7 +138,7 @@ Surat suara untuk $c$ kandidat berupa vektor *one-hot* $c$ ciphertext. Total per
 **Alur e-voting:**
 1. *Setup*: trustee mempublikasikan $(Q_i, \pi_i)$; papan buletin memverifikasi $\pi_i$ dan menghitung $Q$; daftar pemilih berisi kunci publik ECDSA tiap pemilih.
 2. *Voting*: pemilih mengenkripsi vektor one-hot, membuat bukti 0/1 per slot dan bukti jumlah = 1, lalu menandatangani surat suara dengan ECDSA.
-3. *Penerimaan*: papan buletin menolak surat suara dari pemilih tak terdaftar, pemilih yang sudah memilih, dengan tanda tangan tidak valid, titik di luar kurva, atau bukti ZK yang gagal.
+3. *Penerimaan*: papan buletin menolak surat suara dari pemilih tak terdaftar, pemilih yang sudah memilih, dengan tanda tangan tidak valid, titik di luar kurva, atau bukti ZK yang gagal atau tidak lengkap.
 4. *Tally*: ciphertext dijumlahkan; tiap trustee memberi dekripsi parsial beserta bukti; total diumumkan.
 5. *Audit*: siapa pun menjalankan `verify_tally`.
 
@@ -157,7 +157,7 @@ Surat suara untuk $c$ kandidat berupa vektor *one-hot* $c$ ciphertext. Total per
 | `demo.py` | Skenario demonstrasi messenger untuk video. |
 | `demo_evoting.py` | Skenario demonstrasi e-voting (6 pemilih, 3 kandidat, 3 trustee). |
 | `benchmark.py` | Perbandingan ECC vs RSA. |
-| `tests/` | 43 uji otomatis (pytest). |
+| `tests/` | 47 uji otomatis (pytest). |
 
 ### 3.2 Format Paket
 
@@ -210,7 +210,7 @@ Overhead tetap ≈ 3 × 65 B kunci publik + 16 B msg_id + 12 B nonce + 16 B tag 
 }
 ```
 
-**Pemeriksaan surat suara (urutan):** `election_id` → pemilih terdaftar → belum pernah memilih → tanda tangan ECDSA → jumlah slot → setiap titik valid di P-256 → bukti 0/1 setiap slot → bukti jumlah = 1. Surat suara yang gagal di salah satu tahap tidak disimpan.
+**Pemeriksaan surat suara (urutan):** `election_id` → pemilih terdaftar → belum pernah memilih → tanda tangan ECDSA → jumlah slot → jumlah bukti 0/1 → setiap titik valid di P-256 → bukti 0/1 setiap slot → bukti jumlah = 1. Surat suara yang gagal di salah satu tahap tidak disimpan.
 
 **Kinerja** (Python murni, `demo_evoting.py`): membuat dan memverifikasi satu surat suara 3 kandidat membutuhkan ±0,4–0,9 detik (puluhan perkalian skalar P-256 untuk enkripsi dan bukti, serta jumlah serupa untuk verifikasi); seluruh demo 6 pemilih selesai dalam ±7 detik.
 
@@ -236,7 +236,7 @@ Penyerang (Eve) menguasai kanal: dapat membaca, mengubah, menghapus, menyisipkan
 
 ### 4.3 Analisis Serangan Spesifik
 
-1. **Tampering ciphertext/header.** Ditolak oleh ECDSA (lapisan pertama); jika tanda tangan entah bagaimana lolos, tag GCM menjadi lapisan kedua (dibuktikan uji `test_eve_raw_ecdh_cannot_decrypt`).
+1. **Tampering ciphertext/header.** Ditolak oleh ECDSA (lapisan pertama); jika tanda tangan entah bagaimana lolos, tag GCM menjadi lapisan kedua (dibuktikan uji `test_gcm_rejects_tampering_even_with_valid_signature`, yang menandatangani ulang paket setelah dimodifikasi).
 2. **Man-in-the-middle mengganti kunci efemeral.** $E$ ditandatangani; mengganti $E$ membatalkan tanda tangan.
 3. **Pemalsuan identitas.** Eve menandatangani dengan $d_E$ lalu mengaku Alice → verifikasi dengan $Q_A$ gagal.
 4. **Kunci salah.** Penerima selain Bob ditolak; bahkan jika pemeriksaan dilewati, $x(d_E E) \neq x(d_B E)$ sehingga kunci AES salah dan tag gagal.
@@ -260,12 +260,29 @@ Penyerang (Eve) menguasai kanal: dapat membaca, mengubah, menghapus, menyisipkan
 | Properti | Mekanisme | Argumen |
 |---|---|---|
 | Kerahasiaan suara | ElGamal IND-CPA + kunci terbagi | Tanpa $x = \sum x_i$, Enc(0) dan Enc(1) tidak dapat dibedakan (DDH). Surat suara individu tidak pernah didekripsi; membukanya memerlukan kolusi **ketiga** trustee. |
-| Validitas suara | Bukti ZK disjungtif + Chaum–Pedersen | *Soundness*: suara bernilai selain 0/1, kosong, atau ganda ditolak; *zero-knowledge*: bukti tidak membocorkan pilihan. |
+| Validitas suara | Bukti ZK disjungtif + Chaum–Pedersen | *Soundness*: suara bernilai selain 0/1, kosong, atau ganda ditolak, dan setiap slot wajib memiliki bukti (lihat §4.5.1); *zero-knowledge*: bukti tidak membocorkan pilihan. |
 | Kelayakan & satu orang satu suara | ECDSA + daftar pemilih | Tanpa kunci privat pemilih terdaftar, surat suara ditolak; surat suara kedua ditolak. |
 | Anti penyalinan surat suara | Konteks Fiat–Shamir memuat `voter_id` | Menyalin ciphertext + bukti milik orang lain (untuk meniru pilihannya) membuat bukti gagal. |
-| Kebenaran hasil (*universal verifiability*) | Bukti dekripsi parsial | Panitia tidak dapat mengumumkan angka palsu; `verify_tally` menolak hasil yang dimanipulasi. |
+| Kebenaran hasil (*universal verifiability*) | Bukti dekripsi parsial | Panitia tidak dapat mengumumkan angka palsu; `verify_tally` menolak hasil yang dimanipulasi atau tidak mencakup semua kandidat. |
 | Anti rogue-key | Bukti Schnorr atas $x_i$ | Tanpa bukti ini, trustee terakhir dapat memilih $Q_3 = x'G - Q_1 - Q_2$ sehingga $Q = x'G$ dan ia sendiri dapat membuka semua suara (didemonstrasikan di `test_rogue_key_trustee_rejected`). |
 | Titik tidak valid | `dec_point` memeriksa titik di kurva | Mencegah *invalid-curve attack* terhadap kunci trustee. |
+
+#### 4.5.1 Celah yang Ditemukan dan Diperbaiki
+
+Peninjauan kode menemukan dua celah implementasi. Keduanya bukan kelemahan ElGamal atau bukti ZK, melainkan kelalaian memeriksa kelengkapan data masukan.
+
+**(a) Penghapusan bukti ZK.** Papan buletin semula mencocokkan ciphertext dan bukti 0/1 dengan `zip()`, yang berhenti pada daftar terpendek. Pemilih terdaftar yang curang dapat mengirim vektor $[4, -3, 0]$ dengan daftar `proofs01` kosong. Pemeriksaan 0/1 terlewati, sedangkan bukti jumlah tetap valid karena $4 - 3 + 0 = 1$. Dengan empat pemilih jujur yang semuanya memilih Budi, satu surat suara tersebut mengubah hasil:
+
+| Kondisi | Ani | Budi | Citra | `verify_tally` |
+|---|---|---|---|---|
+| Sebelum perbaikan (surat suara curang diterima) | 4 | 1 | 0 | True |
+| Setelah perbaikan (surat suara curang ditolak) | 0 | 4 | 0 | True |
+
+`verify_tally` tidak dapat mendeteksinya karena fungsi itu hanya membuktikan bahwa dekripsi total benar, bukan bahwa setiap surat suara sah. Perbaikannya, `Election.cast` mewajibkan jumlah bukti sama dengan jumlah kandidat (uji 46).
+
+**(b) Hasil tidak lengkap dianggap sah.** Dengan penyebab yang sama, `verify_tally([], [])` semula bernilai True. Kini jumlah hasil dan jumlah kelompok dekripsi parsial harus sama dengan jumlah kandidat (uji 47).
+
+Pelajarannya: skema yang aman secara matematis tetap dapat ditembus jika verifier tidak memastikan semua bukti yang diwajibkan benar-benar ada.
 
 **Keterbatasan e-voting (prototipe, bukan sistem pemilu produksi):**
 1. **Tidak *receipt-free* / tahan paksaan.** Pemilih dapat membuktikan pilihannya kepada pihak lain dengan membuka $k$, sehingga jual-beli suara mungkin. Solusinya memerlukan *re-encryption mix* atau perangkat tepercaya.
@@ -303,7 +320,7 @@ Interpretasi: pada keamanan 128 bit, kunci publik P-256 ±4,6× lebih kecil dan 
 
 ### 5.1 Lingkungan
 
-Windows 11, Python 3.13.0, `cryptography` ≥ 42, pytest 9. Perintah: `python -m pytest -v`. **Hasil: 43 passed dalam ±10–20 s** (uji e-voting memakai aritmetika Python murni sehingga lebih lambat).
+Linux (WSL2), Python 3.12.3, `cryptography` 51.0.1, pytest 9.2.0 (pengukuran Tabel 2 dilakukan terpisah di Windows 11, Python 3.13). Perintah: `python -m pytest -v`. **Hasil: 47 passed dalam ±17 s** (uji e-voting memakai aritmetika Python murni sehingga lebih lambat).
 
 ### 5.2 Uji Kebenaran ECC (`tests/test_ecc_math.py`)
 
@@ -341,6 +358,7 @@ Windows 11, Python 3.13.0, `cryptography` ≥ 42, pytest 9. Perintah: `python -m
 | 24 | `test_replay_guard_persists` | Replay setelah aplikasi di-restart | `ReplayDetected` | Lulus |
 | 25 | `test_expired_message_rejected` | Timestamp > 300 detik | `MessageExpired` | Lulus |
 | 26 | `test_failed_message_not_marked_seen` | Paket rusak tidak "membakar" msg_id asli | Paket asli tetap diterima | Lulus |
+| 27–28 | `test_gcm_rejects_tampering_even_with_valid_signature[ciphertext, filename]` | Paket diubah lalu ditandatangani ulang secara sah | `DecryptionFailed` (tag GCM) | Lulus |
 
 ### 5.5 Uji Demo End-to-End (`python demo.py`) — kutipan keluaran
 
@@ -366,25 +384,27 @@ Uji CLI manual (keygen → encrypt → decrypt → decrypt ulang → decrypt den
 
 | No | Uji | Skenario | Hasil yang diharapkan | Hasil |
 |---|---|---|---|---|
-| 27 | `test_elgamal_homomorphic_addition` | Enc(1)+Enc(0)+Enc(1)+Enc(1) | Dekripsi = 3 | Lulus |
-| 28 | `test_elgamal_probabilistic` | Enkripsi m=1 dua kali | Ciphertext berbeda | Lulus |
-| 29 | `test_distributed_key_equals_sum_of_shares` | $\sum Q_i$ vs $(\sum x_i)G$ | Sama | Lulus |
-| 30 | `test_full_election_correct_and_verifiable` | 5 pemilih, pilihan [0,1,1,2,1] | Hasil [1,3,1], terverifikasi; hasil palsu [1,4,0] ditolak | Lulus |
-| 31 | `test_tally_needs_all_trustees` | Hanya 2 dari 3 trustee | Dekripsi gagal | Lulus |
-| 32 | `test_forged_partial_decryption_rejected` | Dekripsi parsial dari trustee palsu | `verify_tally` = False | Lulus |
-| 33 | `test_vote_value_two_rejected` | Vektor [0,2,0] | Bukti ZK slot 1 gagal | Lulus |
-| 34 | `test_vote_negative_rejected` | Vektor [−1,1,1] (jumlah tetap 1) | Bukti ZK slot 0 gagal | Lulus |
-| 35 | `test_vote_two_candidates_rejected` | Vektor [1,1,0] | Bukti jumlah gagal | Lulus |
-| 36 | `test_empty_vote_rejected` | Vektor [0,0,0] | Bukti jumlah gagal | Lulus |
-| 37 | `test_double_voting_rejected` | Pemilih memilih dua kali | Ditolak | Lulus |
-| 38 | `test_unregistered_voter_rejected` | Pemilih tak terdaftar | Ditolak | Lulus |
-| 39 | `test_impersonation_rejected` | v2 memilih atas nama v1 | Tanda tangan tidak valid | Lulus |
-| 40 | `test_tampered_ciphertext_rejected` | Slot ditukar di papan buletin | Tanda tangan tidak valid | Lulus |
-| 41 | `test_ballot_copying_rejected` | v2 menyalin surat suara v1 | Bukti ZK gagal | Lulus |
-| 42 | `test_invalid_curve_point_rejected` | Titik (1,1) | Ditolak | Lulus |
-| 43 | `test_rogue_key_trustee_rejected` | $Q_3 = x'G - Q_1 - Q_2$ | Bukti Schnorr gagal | Lulus |
+| 29 | `test_elgamal_homomorphic_addition` | Enc(1)+Enc(0)+Enc(1)+Enc(1) | Dekripsi = 3 | Lulus |
+| 30 | `test_elgamal_probabilistic` | Enkripsi m=1 dua kali | Ciphertext berbeda | Lulus |
+| 31 | `test_distributed_key_equals_sum_of_shares` | $\sum Q_i$ vs $(\sum x_i)G$ | Sama | Lulus |
+| 32 | `test_full_election_correct_and_verifiable` | 5 pemilih, pilihan [0,1,1,2,1] | Hasil [1,3,1], terverifikasi; hasil palsu [1,4,0] ditolak | Lulus |
+| 33 | `test_tally_needs_all_trustees` | Hanya 2 dari 3 trustee | Dekripsi gagal | Lulus |
+| 34 | `test_forged_partial_decryption_rejected` | Dekripsi parsial dari trustee palsu | `verify_tally` = False | Lulus |
+| 35 | `test_vote_value_two_rejected` | Vektor [0,2,0] | Bukti ZK slot 1 gagal | Lulus |
+| 36 | `test_vote_negative_rejected` | Vektor [−1,1,1] (jumlah tetap 1) | Bukti ZK slot 0 gagal | Lulus |
+| 37 | `test_vote_two_candidates_rejected` | Vektor [1,1,0] | Bukti jumlah gagal | Lulus |
+| 38 | `test_empty_vote_rejected` | Vektor [0,0,0] | Bukti jumlah gagal | Lulus |
+| 39 | `test_double_voting_rejected` | Pemilih memilih dua kali | Ditolak | Lulus |
+| 40 | `test_unregistered_voter_rejected` | Pemilih tak terdaftar | Ditolak | Lulus |
+| 41 | `test_impersonation_rejected` | v2 memilih atas nama v1 | Tanda tangan tidak valid | Lulus |
+| 42 | `test_tampered_ciphertext_rejected` | Slot ditukar di papan buletin | Tanda tangan tidak valid | Lulus |
+| 43 | `test_ballot_copying_rejected` | v2 menyalin surat suara v1 | Bukti ZK gagal | Lulus |
+| 44 | `test_invalid_curve_point_rejected` | Titik (1,1) | Ditolak | Lulus |
+| 45 | `test_rogue_key_trustee_rejected` | $Q_3 = x'G - Q_1 - Q_2$ | Bukti Schnorr gagal | Lulus |
+| 46 | `test_missing_zk_proofs_rejected` | Vektor [4,−3,0] dengan bukti 0/1 dihapus (seluruhnya atau sebagian) | Jumlah bukti tidak sesuai | Lulus |
+| 47 | `test_incomplete_tally_rejected` | Hasil kosong, sebagian kandidat, atau kelebihan entri | `verify_tally` = False | Lulus |
 
-Uji 34 penting: vektor $[-1, 1, 1]$ lolos bukti jumlah = 1, sehingga hanya bukti 0/1 per slot yang menghentikannya. Ini menunjukkan kedua jenis bukti diperlukan.
+Uji 36 penting: vektor $[-1, 1, 1]$ lolos bukti jumlah = 1, sehingga hanya bukti 0/1 per slot yang menghentikannya. Ini menunjukkan kedua jenis bukti diperlukan.
 
 Kutipan keluaran `python demo_evoting.py`:
 ```
@@ -403,7 +423,7 @@ Panitia mengumumkan [3, 2, 1] (dimanipulasi)?  False
 
 ### 5.7 Analisis Hasil
 
-Seluruh 43 uji lulus. Kecocokan hasil `scalar_mult` buatan sendiri dengan OpenSSL pada P-256 menunjukkan bahwa parameter kurva dan rumus operasi titik yang dipahami dan didokumentasikan benar. Overhead paket untuk file 100 KB sebesar ±34% didominasi encoding base64 (33%); sisanya (±0,7 KB: tiga kunci publik, msg_id, nonce, tag, tanda tangan, dan nama field JSON) konstan terhadap ukuran file. Pada e-voting, hasil rekapitulasi homomorfik selalu sama dengan hitungan pilihan asli, dan semua bentuk kecurangan yang dimodelkan ditolak oleh tanda tangan ECDSA atau bukti ZK.
+Seluruh 47 uji lulus. Kecocokan hasil `scalar_mult` buatan sendiri dengan OpenSSL pada P-256 menunjukkan bahwa parameter kurva dan rumus operasi titik yang dipahami dan didokumentasikan benar. Overhead paket untuk file 100 KB sebesar ±34% didominasi encoding base64 (33%); sisanya (±0,7 KB: tiga kunci publik, msg_id, nonce, tag, tanda tangan, dan nama field JSON) konstan terhadap ukuran file. Pada e-voting, hasil rekapitulasi homomorfik selalu sama dengan hitungan pilihan asli, dan semua bentuk kecurangan yang dimodelkan ditolak oleh pemeriksaan daftar pemilih, tanda tangan ECDSA, atau pemeriksaan bukti ZK.
 
 ---
 

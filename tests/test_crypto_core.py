@@ -4,6 +4,7 @@ import copy
 
 import pytest
 from cryptography.exceptions import InvalidTag
+from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -89,6 +90,17 @@ def test_message_from_untrusted_sender_rejected(parties):
     env = cc.encrypt(b"hai", parties["eve"], parties["bob"].public_key())
     with pytest.raises(cc.SignatureInvalid):
         _recv(parties, env)  # Bob hanya mempercayai kunci publik Alice
+
+
+@pytest.mark.parametrize("field", ["ciphertext", "filename"])
+def test_gcm_rejects_tampering_even_with_valid_signature(parties, field):
+    """Lapisan kedua: tanda tangan dibuat ulang (valid) setelah modifikasi, sehingga hanya tag GCM yang menahan."""
+    env = _send(parties, filename="laporan.pdf")
+    env[field] = _flip_b64(env[field]) if field == "ciphertext" else "virus.exe"
+    env["signature"] = base64.b64encode(
+        parties["alice"].sign(cc._signed_bytes(env), ec.ECDSA(hashes.SHA256()))).decode()
+    with pytest.raises(cc.DecryptionFailed):
+        _recv(parties, env)
 
 
 # ---------------------------------------------------------------- wrong key

@@ -167,3 +167,28 @@ def test_rogue_key_trustee_rejected(setup):
     with pytest.raises(ValueError, match="rogue-key"):
         ev.Election("x", CANDIDATES, [trustees[0].public_info(), trustees[1].public_info(), rogue],
                     {v: k.public_key() for v, k in voter_keys.items()})
+
+
+def test_missing_zk_proofs_rejected(setup):
+    """Vektor [4,-3,0] lolos bukti jumlah = 1; bukti 0/1 dihapus agar pemeriksaan per slot terlewat."""
+    el = new_election(setup)
+    b = ballot(el, setup, "v1", votes=[4, -3, 0])
+    for kept in (0, 2):  # tanpa bukti sama sekali, dan bukti hanya untuk sebagian slot
+        bad = copy.deepcopy(b)
+        bad["proofs01"] = bad["proofs01"][:kept]
+        bad["signature"] = base64.b64encode(
+            setup[1]["v1"].sign(ev._signed_bytes(bad), ec.ECDSA(hashes.SHA256()))).decode()
+        with pytest.raises(ev.BallotRejected, match="Jumlah bukti"):
+            el.cast(bad)
+    assert not el.ballots
+
+
+def test_incomplete_tally_rejected(setup):
+    """Hasil kosong atau tanpa sebagian kandidat tidak boleh dianggap sah."""
+    el = new_election(setup)
+    el.cast(ballot(el, setup, "v1", 0))
+    counts, partials = ev.tally(el, setup[0])
+    assert el.verify_tally(counts, partials)
+    assert not el.verify_tally([], [])
+    assert not el.verify_tally(counts[:1], partials[:1])
+    assert not el.verify_tally(counts + [0], partials)
