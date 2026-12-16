@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+.venv/
+keys/
+inbox/
+seen_ids.json
+paket*.json
