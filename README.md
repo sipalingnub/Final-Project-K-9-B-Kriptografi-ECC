@@ -23,6 +23,8 @@ FP/
 │   ├── test_ecc_math.py     # 6 uji: hukum grup, ECDH & ECDLP mainan, kecocokan dengan OpenSSL
 │   ├── test_crypto_core.py  # 22 uji: normal, tampering, kunci salah, pemalsuan, replay, kedaluwarsa
 │   └── test_evoting.py      # 19 uji: homomorfisme, tally, suara curang, double vote, penyalinan suara, rogue-key
+├── gui_demo.py          # GUI demo messenger di jendela sendiri (python gui_demo.py)
+├── gui/index.html       # Tampilan GUI; kriptografinya dihitung eccsecure di Python
 ├── demo.py              # Demo end-to-end untuk video (python demo.py --pause)
 ├── demo_evoting.py      # Demo e-voting untuk video (python demo_evoting.py --pause)
 ├── benchmark.py         # ECC vs RSA: ukuran kunci/tanda tangan & waktu
@@ -48,10 +50,19 @@ pip install -r requirements.txt
 
 ```bash
 python -m pytest -v          # 47 uji otomatis (±10–20 detik)
+python gui_demo.py           # GUI demo: dasar ECC, kirim pesan, serangan
 python demo.py               # demo messenger (tambahkan --pause saat merekam video)
 python demo_evoting.py       # demo e-voting ECC ElGamal (±7 detik)
 python benchmark.py          # perbandingan ECC vs RSA
 ```
+
+### GUI demo
+
+`python gui_demo.py` membuka demo di jendela sendiri lewat Edge atau Chrome. Kalau keduanya tidak ada, demo terbuka di browser bawaan. Tambahkan `--tab` untuk memakai tab biasa. Tidak perlu internet atau dependensi tambahan.
+
+- Tekan tombol putih besar di kanan bawah atau tombol `→` untuk menjalankan langkah berikutnya. Satu tombol ini cukup untuk seluruh demo. Di tab Serangan, tiap serangan juga bisa diklik langsung.
+- Tekan `1`–`3` untuk pindah tab. **Ulangi tab ini** mengulang satu tab dari awal.
+- Hentikan dengan `Ctrl+C` di terminal. Semua kunci hanya ada di memori.
 
 ### Pemakaian CLI (skenario nyata Alice → Bob)
 

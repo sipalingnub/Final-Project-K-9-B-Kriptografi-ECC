@@ -154,6 +154,7 @@ Surat suara untuk $c$ kandidat berupa vektor *one-hot* $c$ ciphertext. Total per
 | `eccsecure/crypto_core.py` | Manajemen kunci (generate/save/load PEM, fingerprint), `encrypt`, `decrypt`, `derive_key`, `ReplayGuard`, hierarki error `SecurityError`. |
 | `eccsecure/cli.py` | Antarmuka baris perintah `keygen`, `encrypt`, `decrypt`. |
 | `eccsecure/evoting.py` | ECC ElGamal aditif, `prove_01`/`verify_01` (bukti disjungtif), `cp_prove`/`cp_verify` (Chaum–Pedersen/Schnorr), `Trustee`, `Election` (papan buletin), `tally`, `verify_tally`. Memakai aritmetika titik `ecc_math.py` karena library tidak menyediakan operasi titik mentah. |
+| `gui_demo.py`, `gui/index.html` | GUI demo messenger di jendela sendiri (dasar ECC, kirim pesan, serangan). Server lokal pada 127.0.0.1 memanggil modul `eccsecure`; halaman hanya menampilkan hasilnya. |
 | `demo.py` | Skenario demonstrasi messenger untuk video. |
 | `demo_evoting.py` | Skenario demonstrasi e-voting (6 pemilih, 3 kandidat, 3 trustee). |
 | `benchmark.py` | Perbandingan ECC vs RSA. |
@@ -451,5 +452,5 @@ Sistem berhasil menerapkan ECC P-256 secara benar untuk kesepakatan kunci (ECDH 
 
 ## Lampiran
 
-* A. Kode sumber lengkap: folder `eccsecure/`, `demo.py`, `demo_evoting.py`, `benchmark.py`, `tests/`.
+* A. Kode sumber lengkap: folder `eccsecure/`, `gui_demo.py`, `gui/`, `demo.py`, `demo_evoting.py`, `benchmark.py`, `tests/`.
 * B. Cara menjalankan: lihat `README.md`.

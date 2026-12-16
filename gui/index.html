@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Demo secure messenger ECC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<style>
+/* Aturan bentuk: yang MENONJOL bisa ditekan, yang CEKUNG berisi data. Selain itu rata, tanpa bayangan. */
+@font-face{font-family:Atkinson;src:url(/fonts/atkinson-next.woff2) format("woff2");font-weight:200 800;font-display:block}
+@font-face{font-family:"Atkinson Mono";src:url(/fonts/atkinson-mono.woff2) format("woff2");font-weight:200 800;font-display:block}
+:root{
+  color-scheme:light;
+  --bg:#f8eff2; --hi:#fff; --lo:#dcc6cf; --ink:#3d2431; --muted:#6d4f5f;
+  --pink:#f3aec3; --berry:#a52a58; --edge:#a47888; --ok:#1d6647;
+  --mono:"Atkinson Mono",Consolas,monospace;
+  --raised:.25rem .25rem .6rem var(--lo),-.25rem -.25rem .6rem var(--hi);
+  --sunk:inset .25rem .25rem .6rem var(--lo),inset -.25rem -.25rem .6rem var(--hi);
+  --ease:cubic-bezier(.2,.7,.3,1);
+}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(13px,min(.75vw + 4px,1.98vh),22px)}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:1.05rem/1.4 Atkinson,Verdana,sans-serif;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+h1,h2,h3,p,ol,dl,dd{margin:0;padding:0}
+h2{font-size:2.1rem;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h3{font-size:1.2rem;font-weight:700}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono);overflow-wrap:anywhere}
+sub,sup{line-height:0;font-size:.7em}
+.row{display:flex;align-items:center;gap:.8rem}
+.between{justify-content:space-between}
+.tray{box-shadow:var(--sunk);border-radius:1.4rem;padding:1.1rem 1.3rem}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;border-radius:.9rem;background:var(--bg);box-shadow:var(--raised);padding:.6rem 1.1rem;cursor:pointer}
+button:active:not(:disabled){box-shadow:var(--sunk)}
+button:disabled{cursor:default;color:var(--muted);box-shadow:none}
+:focus-visible{outline:3px solid var(--berry);outline-offset:3px}
+svg.ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.12em}
+
+/* status: merah tua hanya untuk "ditolak", hijau hanya untuk "lolos", pink untuk progres dan pilihan */
+.st{font-weight:700;white-space:nowrap;display:inline-flex;align-items:center;gap:.4rem}
+.st.ok{color:var(--ok)} .st.no{color:var(--berry)}
+.st.alarm{background:var(--berry);color:#fff;padding:.1rem .6rem;border-radius:.5rem}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1rem 2.4rem .2rem;flex-wrap:wrap}
+nav{display:flex;box-shadow:var(--sunk);border-radius:1.1rem;padding:.35rem}
+nav button{background:none;box-shadow:none;padding:.45rem 1.2rem;color:var(--muted)}
+nav button[aria-selected=true]{background:var(--bg);box-shadow:.15rem .15rem .4rem var(--lo),-.1rem -.1rem .3rem var(--hi);color:var(--ink);font-weight:700}
+main{overflow:auto;padding:.8rem 2.4rem 1.4rem}
+main>section{max-width:104rem;min-height:100%;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr);gap:1.3rem}
+main>section[hidden]{display:none}
+.lead{display:grid;gap:.35rem}
+.say{font-size:1.35rem;min-height:1.4em}
+
+/* panel kendali */
+footer{--bg:#f6c8d5;--hi:#ffe2ea;--lo:#d79bae;background:var(--bg);display:flex;align-items:center;gap:1.4rem;padding:.9rem 2.4rem}
+#count{flex:1;text-align:end}
+#next{background:#fff5f8;font-weight:800;font-size:1.25rem;padding:.8rem 1.8rem;min-width:18rem}
+#next:disabled{background:none}
+#err{position:fixed;left:50%;bottom:7rem;translate:-50%;background:var(--berry);color:#fff;font-weight:700;border-radius:.9rem;padding:.8rem 1.4rem;z-index:1}
+
+/* jalur pemeriksaan: paket meluncur sampai gerbang yang menolaknya */
+.track{--x:0%;position:relative;height:2rem;border-radius:1rem;box-shadow:var(--sunk);
+  background:radial-gradient(circle,#c9a9b6 .17rem,transparent .2rem) 0 0/16.6667% 100%}
+.track i{position:absolute;inset:.35rem auto .35rem .35rem;width:max(0px,calc(var(--x) - .35rem));border-radius:1rem;background:var(--pink);transition:width .55s var(--ease)}
+.track b{position:absolute;left:var(--x);top:50%;translate:-50% -50%;width:2.3rem;height:2.3rem;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--berry);transition:left .55s var(--ease)}
+.track.pass b{background:var(--ok)}
+.track:not(.on) b{display:none}
+.gates{display:grid;grid-template-columns:repeat(6,1fr);text-align:center;line-height:1.25}
+.gates b{display:block}
+
+input[type=range]{appearance:none;background:none;width:100%;height:2rem;margin:0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:.7rem;border-radius:1rem;box-shadow:var(--sunk)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:1.6rem;height:1.6rem;margin-top:-.45rem;border-radius:50%;background:var(--pink);box-shadow:var(--raised)}
+input[type=range]::-moz-range-track{height:.7rem;border-radius:1rem;box-shadow:var(--sunk)}
+input[type=range]::-moz-range-thumb{border:0;width:1.6rem;height:1.6rem;border-radius:50%;background:var(--pink);box-shadow:var(--raised)}
+
+/* 1 dasar */
+#concept .cols{display:grid;grid-template-columns:min(44vw,calc(100vh - 19rem)) minmax(0,1fr);gap:4rem;align-items:center}
+#board{padding:.6rem;border-radius:1.8rem}
+#plot{display:block;width:100%;aspect-ratio:1}
+#plot text{font:.68px Atkinson,sans-serif;fill:var(--muted);text-anchor:middle}
+#plot .big{font-size:1.05px;font-weight:800;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:.3px}
+#facts{display:grid;gap:2rem}
+#facts>div{display:grid;gap:.4rem}
+#facts>div:not(.on) h3{color:var(--muted);font-weight:500}
+#facts .row{gap:1.6rem;min-height:1.8rem}
+#dh{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:.1rem 2rem;align-items:center}
+.val{font:700 1.45rem var(--mono)}
+#hexes{display:grid;grid-template-columns:auto 1fr;gap:.1rem 1.2rem;align-items:baseline}
+
+/* 2 kirim pesan */
+#messenger .body{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:1.6rem}
+#msgcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:2.4rem}
+#msgcols>div{display:flex;flex-direction:column;gap:.8rem}
+#msgcols .tray{flex:1;width:100%}
+#text,#plain{font-size:1.7rem;line-height:1.3;font-weight:600}
+textarea{resize:none;border:0;background:none;min-height:7rem}
+textarea:disabled{color:var(--muted)}
+#plain{overflow-wrap:anywhere;overflow:auto;max-height:14rem}
+#bobtray{display:flex;flex-direction:column;gap:.7rem}
+#packet{display:flex;flex-direction:column;gap:1.1rem;justify-content:space-between}
+#packet .mono{word-break:break-all}
+#cipher{font-size:1.2rem}
+#mcheck{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5rem 2rem;align-items:center}
+#mcheck .gates{grid-column:2}
+
+/* 3 serangan */
+#lanes{display:grid;grid-template-rows:auto repeat(7,minmax(0,1fr));gap:.2rem}
+.lane{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,2.3fr) minmax(0,1.35fr);gap:2rem;align-items:center}
+.lane button{text-align:start;line-height:1.25;width:100%;padding:.5rem 1rem}
+.lane button b{display:block}
+.lane.done button{box-shadow:none;background:none}
+
+@media(max-width:1000px){
+  html{font-size:16px} body{display:block;overflow:auto} main{padding-inline:1.2rem} header{padding-inline:1.2rem}
+  footer{position:sticky;bottom:0;flex-wrap:wrap;gap:.6rem 1rem;padding:.8rem 1.2rem;z-index:1} #hint{display:none} #next{flex:1 1 100%;min-width:0}
+  nav{flex-wrap:wrap} nav button{padding:.45rem .7rem}
+  #concept .cols,#msgcols,.lane,#mcheck{grid-template-columns:minmax(0,1fr);gap:1rem}
+  #dh{gap:.3rem 1rem} .val{font-size:1.1rem}
+  #mcheck .gates{grid-column:1} .gates{font-size:.75rem} .gates .muted{display:none} .lane{padding-block:.6rem} .lane.head>:not(.gates){display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <p><b>Secure messenger</b> <span class="muted">dengan ECC P-256</span></p>
+  <nav role="tablist" id="tabs"></nav>
+</header>
+
+<main>
+  <section id="concept" role="tabpanel">
+    <div class="lead"><h2>Dari mana kunci rahasia Alice dan Bob?</h2><p class="say" aria-live="polite"></p></div>
+    <div class="cols">
+      <div class="tray" id="board"><svg id="plot" role="img" aria-label="Titik-titik kurva mainan modulo 17"></svg></div>
+      <div id="facts">
+        <div>
+          <h3>Perkalian titik</h3>
+          <p class="muted">Kurva latihan y² = x³ + 2x + 2 (mod 17). Titik awal G = (5, 1).</p>
+          <div class="val" id="kout"></div>
+        </div>
+        <div>
+          <div class="row"><h3>Rahasia bersama, ECDH</h3><span id="dhv"></span></div>
+          <div id="dh">
+            <span class="muted">Dirahasiakan</span><span class="muted">Dikirim terbuka</span><span class="muted">Dihitung sendiri</span>
+            <label for="a">Alice, a = <b id="aout">3</b><input type="range" id="a" min="2" max="18" value="3"></label><div><span class="muted">A = a × G</span><div class="val" id="A"></div></div><div><span class="muted">a × B</span><div class="val" id="s1"></div></div>
+            <label for="b">Bob, b = <b id="bout">9</b><input type="range" id="b" min="2" max="18" value="9"></label><div><span class="muted">B = b × G</span><div class="val" id="B"></div></div><div><span class="muted">b × A</span><div class="val" id="s2"></div></div>
+          </div>
+        </div>
+        <div>
+          <h3>Membobol rahasia Alice, ECDLP</h3>
+          <div id="dlp"></div>
+        </div>
+        <div>
+          <div class="row"><h3>Kurva sungguhan, P-256</h3><span id="p256v"></span></div>
+          <div id="hexes"><span class="muted">Kode kami</span><div class="mono" id="mine"></div><span class="muted">OpenSSL</span><div class="mono" id="lib"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="messenger" role="tabpanel" hidden>
+    <div class="lead"><h2>Alice mengirim pesan rahasia ke Bob</h2><p class="say" aria-live="polite"></p></div>
+    <div class="body">
+      <div id="msgcols">
+        <div>
+          <div><h3>Alice menulis</h3><span class="muted">Sidik kunci publik <span class="mono" id="fa"></span></span></div>
+          <textarea id="text" class="tray" aria-label="Pesan rahasia">Rapat dipindah ke jam 15.00. Kode akses: 7319</textarea>
+          <div class="row"><button id="pick"></button><input type="file" id="file" hidden><span id="fname" class="muted"></span></div>
+        </div>
+        <div>
+          <div><h3>Yang terlihat di jaringan</h3><span class="muted" id="pinfo"></span></div>
+          <div class="tray" id="packet">
+            <div><span class="muted">Pesan terkunci, AES-256-GCM</span><div class="mono" id="cipher"></div></div>
+            <div><span class="muted">Kunci sekali pakai E, untuk ECDH</span><div class="mono" id="E"></div></div>
+            <div><span class="muted">Tanda tangan Alice, ECDSA</span><div class="mono" id="sig"></div></div>
+            <div><span class="muted">Nomor pesan dan waktu kirim</span><div class="mono" id="meta"></div></div>
+          </div>
+        </div>
+        <div>
+          <div><h3>Bob membaca</h3><span class="muted">Sidik kunci publik <span class="mono" id="fb"></span></span></div>
+          <div class="tray" id="bobtray"><div id="plain"></div><span id="mv"></span><span class="muted" id="pnote"></span></div>
+        </div>
+      </div>
+      <div id="mcheck"><div class="gates"></div><h3>Pemeriksaan Bob</h3><div class="track" id="mtrack"><i></i><b></b></div></div>
+    </div>
+  </section>
+
+  <section id="attacks" role="tabpanel" hidden>
+    <div class="lead"><h2>Eve mencoba menyerang paket Alice</h2><p class="say" aria-live="polite"></p></div>
+    <div id="lanes"></div>
+  </section>
+</main>
+
+<div id="err" role="alert" hidden></div>
+<footer>
+  <button id="reset">Ulangi tab ini</button>
+  <span id="hint" class="muted">Panah kanan untuk lanjut, angka 1–3 pindah tab</span>
+  <b id="count"></b>
+  <button id="next"></button>
+</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const wait=ms=>new Promise(r=>setTimeout(r,calm?0:ms));
+// Nilai dari server dan pengguna selalu masuk lewat textContent, bukan HTML.
+function h(tag,cls,...kids){const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e}
+function put(id,...kids){$(id).replaceChildren(...kids)}
+function set(o){for(const id in o)$(id).textContent=o[id]}
+function icon(ok){
+  const s=document.createElementNS("http://www.w3.org/2000/svg","svg"),p=document.createElementNS(s.namespaceURI,"path");
+  s.setAttribute("viewBox","0 0 24 24");s.setAttribute("class","ic");s.setAttribute("aria-hidden","true");
+  p.setAttribute("d",ok?"M4 13l5 5L20 6":"M6 6l12 12M18 6L6 18");s.append(p);return s;
+}
+function status(ok,text){return h("span","st "+(ok?"ok":"no"),icon(ok),text)}
+async function api(path,args={}){
+  let r;
+  try{r=await fetch("/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(args)})}
+  catch{throw Error("Program gui_demo.py tidak merespons. Jalankan lagi di terminal.")}
+  const d=await r.json();
+  if(!r.ok)throw Error(d.error);
+  return d;
+}
+// Enam pemeriksaan, urutannya sama dengan crypto_core.decrypt
+const GATES=[["Untuk Bob?","kunci publik"],["Asli dari Alice?","ECDSA"],["Masih baru?","waktu kirim"],["Belum pernah?","nomor pesan"],["Kunci E sah?","titik di kurva"],["Isi utuh?","tag AES-GCM"]];
+const gates=()=>GATES.map(([q,m])=>h("span","",h("b","",q),h("span","muted",m)));
+// stop: tahap penolak, -1 = lolos semua, undefined = belum berjalan
+function track(el,stop){
+  el.className="track"+(stop===undefined?"":stop<0?" on pass":" on");
+  el.style.setProperty("--x",stop===undefined?"0%":((stop<0?5:stop)+.5)/6*100+"%");
+  el.lastChild.replaceChildren(icon(stop<0));
+}
+
+/* ---------- 1. dasar ---------- */
+let C,marks={};
+const pt=P=>P?`(${P[0]}, ${P[1]})`:"O";
+const mul=k=>C.multiples[(k-1)%C.n]; // tabel kG dihitung ecc_math.py
+function plot(k){ // k = 0: hanya papan dan penanda
+  const s=$("plot"),p=C.p,ns="http://www.w3.org/2000/svg",Y=y=>p-1-y;
+  const add=(t,a,txt)=>{const e=document.createElementNS(ns,t);for(const n in a)e.setAttribute(n,a[n]);if(txt)e.textContent=txt;s.append(e);return e};
+  s.setAttribute("viewBox",`-1.7 -1.2 ${p+2.2} ${p+2.2}`);s.replaceChildren();
+  const f=add("filter",{id:"peg",x:"-60%",y:"-60%",width:"220%",height:"220%"});
+  for(const [d,c] of[[.12,"#d3b8c3"],[-.12,"#fff"]]){const e=document.createElementNS(ns,"feDropShadow");for(const [n,v] of Object.entries({dx:d,dy:d,stdDeviation:.13,"flood-color":c}))e.setAttribute(n,v);f.append(e)}
+  for(let i=0;i<p;i+=2){
+    add("path",{d:`M${i} 0V${p-1}M0 ${Y(i)}H${p-1}`,stroke:"#ecdce2","stroke-width":.04});
+    add("text",{x:i,y:p+.25},String(i));add("text",{x:-1.1,y:Y(i)+.24},String(i));
+  }
+  const path=C.multiples.slice(0,k).filter(Boolean),seen=new Set(path.map(String));
+  add("polyline",{points:path.map(q=>q[0]+","+Y(q[1])).join(" "),fill:"none",stroke:"#f3aec3","stroke-width":.1});
+  const tag=(q,t)=>add("text",{x:q[0]+(q[0]>14?-.2:.2),y:Y(q[1])-.72,class:"big"},t);
+  const named={};for(const n in marks)(named[marks[n]]??=[]).push(n);
+  for(const q of C.points){
+    const on=named[q];
+    add("circle",{cx:q[0],cy:Y(q[1]),r:on?.5:.36,fill:on?"#3d2431":seen.has(String(q))?"#f3aec3":"#f8eff2",stroke:"#a47888","stroke-width":.05,filter:"url(#peg)"});
+  }
+  const q=k?mul(k):null;
+  if(q)add("circle",{cx:q[0],cy:Y(q[1]),r:.5,fill:"#3d2431"});
+  for(const c of C.points)if(named[c]&&String(c)!=String(q))tag(c,named[c].join(" = "));
+  if(q)tag(q,k+"G"+(named[q]?" = "+named[q].join(" = "):""));
+  else if(k)add("text",{x:8,y:8.3,class:"big"},k+"G = O, titik tak hingga");
+}
+const section=i=>[...$("facts").children].forEach((e,j)=>{if(j==i)e.className="on"});
+function clearDH(){
+  marks={};set({A:"–",B:"–",s1:"–",s2:"–",aout:$("a").value,bout:$("b").value,dlp:"Penyerang tahu A dan G, tetapi tidak tahu a."});put("dhv");
+}
+async function showDH(){
+  const a=+$("a").value,b=+$("b").value,r=await api("concept/ecdh",{a,b});
+  if(a!=+$("a").value||b!=+$("b").value)return; // slider sudah digeser lagi
+  clearDH();const same=String(r.aB)==String(r.bA);
+  set({A:pt(r.A),B:pt(r.B),s1:pt(r.aB),s2:pt(r.bA)});put("dhv",status(same,same?"Hasilnya sama":"Berbeda"));
+  marks={A:r.A,B:r.B,S:r.aB};plot(0);
+}
+const concept={name:"Dasar ECC",intro:"Semua keamanan messenger ini berawal dari satu operasi: perkalian titik pada kurva.",steps:[
+  ["Kalikan titik G","Titik G dijumlahkan berulang. Hasilnya melompat-lompat dan sulit ditebak.",async()=>{section(0);for(let k=1;k<=C.n;k++){plot(k);$("kout").textContent=`${k} × G = ${pt(mul(k))}`;await wait(190)}}],
+  ["Buat rahasia bersama","Alice dan Bob hanya bertukar titik A dan B, tetapi sama-sama mendapat titik S.",()=>{section(1);return showDH()}],
+  ["Coba bobol rahasia Alice","Penyerang harus mencoba satu per satu. Mudah di kurva kecil, tidak layak di P-256.",async()=>{
+    section(2);const {A}=await api("concept/ecdh",{a:+$("a").value,b:+$("b").value});let k=0;marks={A};
+    do{k++;plot(k);$("dlp").textContent=`Target ${pt(A)}. Coba ${k} × G = ${pt(mul(k))}`;await wait(400)}while(k<C.n&&String(mul(k))!=String(A));
+    put("dlp",`Ketemu a = ${k} setelah ${k} percobaan. Di P-256 butuh sekitar 2`,h("sup","","128"),".");
+  }],
+  ["Beralih ke kurva sungguhan","Rumus yang sama pada P-256: hitungan kode kami identik dengan OpenSSL.",async()=>{
+    section(3);const r=await api("concept/p256");set({mine:r.mine,lib:r.lib});put("p256v",status(r.same,r.same?"Identik":"Berbeda"));
+  }]],
+  reset(){$("a").value=3;$("b").value=9;[...$("facts").children].forEach(e=>e.className="");clearDH();set({kout:"–",mine:"–",lib:"–"});put("p256v");if(C)plot(0)}
+};
+for(const i of["a","b"])$(i).oninput=()=>$("s1").textContent=="–"?clearDH():showDH().catch(e=>fail(e.message));
+
+/* ---------- 2. kirim pesan ---------- */
+let file=null;
+document.querySelector("#mcheck .gates").append(...gates());
+function clearPacket(){ // paket dan sisi Bob kosong; kunci tetap
+  set({cipher:"–",E:"–",sig:"–",meta:"–",pinfo:"Belum ada paket",plain:"",pnote:"Belum ada pesan."});put("mv");track($("mtrack"));
+}
+function showFile(){
+  $("text").disabled=!!file;$("pick").textContent=file?"Batal, pakai teks":"Kirim file saja";
+  $("fname").textContent=file?`${file.name}, ${file.size} B`:"Maksimal 5 MB";
+}
+// Pesan diubah setelah dikunci: mundur ke langkah mengunci, tanpa perlu mengulang tab.
+function edited(){if(messenger.i>1){messenger.i=1;clearPacket();say(messenger,"Pesan diubah. Alice perlu menguncinya lagi.")}bar()}
+const messenger={name:"Kirim pesan",intro:"Jaringan tidak aman: siapa pun bisa melihat dan mengubah paket di tengah jalan.",steps:[
+  ["Buat kunci Alice dan Bob","Masing-masing punya kunci privat yang disimpan sendiri dan kunci publik yang boleh dibagikan.",async()=>{const r=await api("msg/keygen");set({fa:r.alice,fb:r.bob})}],
+  ["Alice mengunci pesan","",async()=>{
+    const r=await api("msg/encrypt",file?{file:file.data,name:file.name}:{text:$("text").value});
+    clearPacket();
+    say(messenger,"ECDH: Alice membuat kunci sekali pakai E, lalu menurunkan kunci AES dari rahasia bersama dengan Bob.");$("E").textContent=r.E;await wait(1500);
+    say(messenger,"AES-256-GCM: pesan dikunci. Penyadap hanya melihat angka acak.");set({cipher:r.ciphertext,pinfo:`${r.plain_len} B pesan menjadi ${r.ct_len} B, termasuk tag 16 B`});await wait(1500);
+    say(messenger,"ECDSA: Alice menandatangani seluruh paket dengan kunci privatnya.");set({sig:r.signature,meta:`${r.msg_id}, ${new Date(r.timestamp*1000).toLocaleTimeString("id-ID")}`});
+  }],
+  ["Bob membuka paket","Bob memeriksa enam hal. Setelah semuanya lolos, pesan terbuka.",async()=>{
+    const r=await api("msg/decrypt");
+    if(r.rejected){
+      messenger.i=1;clearPacket();
+      throw Error(r.error=="MessageExpired"?"Paket sudah lebih dari 5 menit, jadi ditolak Bob. Minta Alice mengunci pesannya lagi.":r.detail);
+    }
+    track($("mtrack"),-1);await wait(900);
+    put("mv",status(true,"Asli dari Alice"));
+    set({plain:r.text===null?r.filename:r.text,pnote:`${r.size} B, ${r.identical?"sama persis dengan yang dikirim":"BERBEDA dari yang dikirim"}`});
+  }]],
+  reset(){file=null;$("file").value="";showFile();set({fa:"belum dibuat",fb:"belum dibuat"});clearPacket()}
+};
+$("text").oninput=edited;
+$("pick").onclick=()=>{if(busy)return;if(file){file=null;$("file").value="";showFile();edited()}else $("file").click()};
+$("file").onchange=()=>{
+  const f=$("file").files[0];if(!f)return;
+  if(f.size>5*1024*1024){$("file").value="";return fail("Ukuran file maksimal 5 MB.")}
+  const rd=new FileReader();
+  rd.onload=()=>{file={name:f.name,size:f.size,data:rd.result.split(",")[1]||""};showFile();edited()};
+  rd.readAsDataURL(f);
+};
+
+/* ---------- 3. serangan ---------- */
+const IF="andai tanda tangan bisa ditembus";
+const ATT=[ // jenis, judul, keterangan, gerbang yang diharapkan menolak, alasan
+  ["wrong_key","Eve membuka paket","dengan kunci privatnya sendiri",0,"Paket dikunci untuk Bob, bukan untuk Eve."],
+  ["forge","Eve menyamar jadi Alice","dan menandatangani sendiri",1,"Tanda tangan Eve tidak cocok dengan kunci publik Alice."],
+  ["tamper","Eve mengubah isi paket","hanya 1 bit",1,"Isi berubah, jadi tanda tangan Alice tidak cocok lagi."],
+  ["expired","Eve menahan paket","lalu mengirimnya satu jam kemudian",2,"Paket hanya berlaku 5 menit."],
+  ["replay","Eve mengirim ulang paket","yang sudah diterima Bob",3,"Nomor pesan ini sudah pernah diterima."],
+  ["curve","Eve mengganti kunci E",IF,4,"Titik (1, 1) tidak ada di kurva P-256."],
+  ["gcm","Eve mengubah isi lagi",IF,5,"Tag AES-GCM tidak cocok. Ini lapisan kedua."],
+];
+async function attack(i){
+  const [kind,,,want,why]=ATT[i],c=$("lanes").children[i+1];
+  const r=await api("attack",{kind});
+  track(c.children[1],r.rejected?r.stop:-1);await wait(600);
+  c.lastChild.replaceChildren(r.rejected?h("span","",r.stop==want?why:r.detail):h("span","st alarm","DITERIMA"));
+  c.className="lane done";attacks.done.add(i);
+  say(attacks,r.rejected?`Bob menolak: ${r.stop==want?why:r.detail}`:"Serangan ini lolos, seharusnya ditolak.");
+}
+const attacks={name:"Serangan",intro:"Setiap paket harus melewati enam pemeriksaan Bob. Lihat di mana tiap serangan berhenti.",done:new Set,
+  steps:ATT.map((a,i)=>[a[1],a[2]==IF?`Andai tanda tangan bisa ditembus, ${a[1]}.`:`${a[1]} ${a[2]}.`,()=>attack(i)]),
+  at(){const i=ATT.findIndex((_,j)=>!this.done.has(j));return i<0?ATT.length:i},
+  reset(){
+    this.done.clear();
+    put("lanes",h("div","lane head",h("span","muted","Klik serangan mana saja"),h("div","gates",...gates()),h("span","muted","Mengapa ditolak")),
+      ...ATT.map((a,i)=>{
+        const t=h("div","track",h("i"),h("b")),b=h("button","",h("b","",a[1]),h("span","muted",a[2]));track(t);
+        b.onclick=()=>run(attacks,i);return h("div","lane",b,t,h("span"))}))}
+};
+
+/* ---------- navigasi ---------- */
+const pages=Object.entries({concept,messenger,attacks});
+let cur=0,busy=false,errT;
+const at=p=>p.at?p.at():p.i;
+function say(p,text){document.querySelector(`#${pages.find(x=>x[1]==p)[0]} .say`).textContent=text}
+function fail(m){$("err").textContent=m;$("err").hidden=false;clearTimeout(errT);errT=setTimeout(()=>$("err").hidden=true,7000)}
+function bar(){
+  const p=pages[cur][1],n=p.steps.length,done=p.done?p.done.size:p.i,s=p.steps[at(p)];
+  $("count").textContent=done<n?`Selesai ${done} dari ${n}`:"Tab ini selesai";
+  for(const e of[$("next"),$("reset"),$("pick"),...document.querySelectorAll(".lane button")])e.disabled=busy;
+  $("text").readOnly=busy;
+  $("next").textContent=busy?"Sebentar…":s?s[0]:cur+1<pages.length?`Lanjut: ${pages[cur+1][1].name}`:"Ulangi demo dari awal";
+}
+function go(i){
+  cur=i;
+  pages.forEach(([id],j)=>{$(id).hidden=j!=i;$("tabs").children[j].setAttribute("aria-selected",j==i)});
+  document.querySelector("main").scrollTop=0;bar();
+}
+function restart(p){p.i=0;p.reset();say(p,p.intro)}
+async function run(p,i){
+  if(busy)return;
+  const s=p.steps[i];busy=true;$("err").hidden=true;if(s[1])say(p,s[1]);bar();
+  try{await s[2]();if(!p.at)p.i++}catch(e){say(p,p.intro);fail(e.message)}
+  busy=false;bar();
+}
+function next(byKey){
+  if(busy)return;
+  const p=pages[cur][1],i=at(p);
+  if(i<p.steps.length)return run(p,i);
+  if(cur+1<pages.length)return go(cur+1);
+  if(!byKey){pages.forEach(x=>restart(x[1]));go(0)} // lewat keyboard tidak menghapus hasil demo
+}
+pages.forEach(([id,p],i)=>{const b=h("button","",`${i+1}. ${p.name}`);b.setAttribute("role","tab");b.setAttribute("aria-controls",id);b.onclick=()=>go(i);$("tabs").append(b)});
+$("next").onclick=()=>next(false);
+$("reset").onclick=()=>{if(!busy){restart(pages[cur][1]);bar()}};
+addEventListener("keydown",e=>{
+  if(e.target.matches("textarea,input")||e.ctrlKey||e.altKey||e.metaKey||e.repeat)return;
+  if(e.key=="ArrowRight"||e.key=="PageDown"){e.preventDefault();next(true)}
+  else if(e.key>="1"&&e.key<=String(pages.length))go(+e.key-1);
+});
+pages.forEach(x=>restart(x[1]));go(0);
+api("concept").then(d=>{C=d;plot(0)},e=>fail(e.message));
+</script>
+</body>
+</html>

@@ -1,71 +1,260 @@
-# Bagian 4 — Skrip Narasi & Time-Breakdown Video Demo (maks. 5:00)
+# Skrip Video Demo: Secure Messenger dengan ECC
 
-**Target durasi: 4:50** (10 detik cadangan). Kecepatan bicara ±140 kata/menit; narasi di bawah sudah disesuaikan dengan durasi tiap segmen.
+**Target durasi 4:40**, batas dari tugas 5:00. Seluruh demo memakai `gui_demo.py`, ditambah satu segmen terminal.
 
-## Persiapan sebelum merekam
+Cara membaca skrip ini:
 
-1. Terminal: font ≥ 16 pt, tema gelap, lebar ±110 kolom, folder `FP` aktif, `.venv` sudah aktif.
-2. Siapkan 4 slide: (S1) judul + anggota kelompok, (S2) konsep ECC + kurva mainan, (S3) diagram alur messenger (`docs/01_KONSEP_ECC.md` §1.9), (S4) rumus e-voting: Enc(m) = (kG, mG+kQ), sifat homomorfik, ZK proof, 3 trustee (§1.11).
-3. Jalankan sekali `python benchmark.py` dan `python -m pytest -q` sebelum merekam (pemanasan), lalu `cls`.
-4. Rekam dengan `python demo.py --pause` dan `python demo_evoting.py --pause` supaya tiap bagian baru muncul setelah Anda menekan Enter.
-5. `pytest` butuh ±10–20 detik. Saat menyunting video, percepat bagian ini (2–3×) atau potong.
+- **KLIK**: yang dilakukan operator.
+- **TUNGGU**: tanda di layar bahwa langkah sudah selesai. Jangan lanjut sebelum tanda ini muncul.
+- **TUNJUK**: bagian layar yang diarahkan dengan kursor selama narasi.
+- **UCAPKAN**: narasi pembicara.
 
-## Time-breakdown
+---
 
-| Waktu | Durasi | Segmen | Visual di layar |
+## 1. Pembagian tugas
+
+Operator tidak berbicara di segmen yang sama, supaya bisa fokus mengklik. Nama boleh ditukar.
+
+| Segmen | Waktu | Pembicara | Operator |
 |---|---|---|---|
-| 0:00–0:12 | 12 s | Pembuka | Slide S1 |
-| 0:12–0:52 | 40 s | Konsep ECC | Slide S2 → `demo.py` bagian 1 |
-| 0:52–1:15 | 23 s | Skema messenger | Slide S3 |
-| 1:15–1:50 | 35 s | Demo messenger (normal) | `demo.py` bagian 2–5 |
-| 1:50–2:25 | 35 s | Demo messenger (serangan) | `demo.py` bagian 6 |
-| 2:25–3:40 | 75 s | E-voting ECC ElGamal | Slide S4 → `demo_evoting.py` bagian 1–5 |
-| 3:40–4:05 | 25 s | Pengujian & ECC vs RSA | `pytest -q` (dipercepat) → `benchmark.py` |
-| 4:05–4:35 | 30 s | Analisis keamanan & keterbatasan | Slide ringkas / laporan §4.4–4.5 |
-| 4:35–4:50 | 15 s | Penutup | Slide S1 |
+| A. Pembuka | 0:00–0:20 | Khairul | Jofanka |
+| B. Tab 1, Dasar ECC | 0:20–1:30 | Khairul | Jofanka |
+| C. Tab 2, Kirim pesan | 1:30–2:35 | Khosyi | Khairul |
+| D. Tab 3, Serangan | 2:35–3:40 | Jofanka | Khosyi |
+| E. Terminal, pengujian | 3:40–4:05 | Khosyi | Khairul |
+| F. Keterbatasan dan penutup | 4:05–4:40 | Jofanka | Khosyi |
+
+## 2. Persiapan sebelum merekam
+
+1. Siapkan **satu slide pembuka**: judul proyek, nama dan NRP ketiga anggota, kelas, dan nama dosen.
+2. **Sekali saja**, pasang kebutuhan proyek. Tanpa ini, pengujian di segmen E gagal dengan pesan `No module named pytest`.
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements.txt
+   ```
+   Di PowerShell: `python -m venv .venv`, lalu `.venv\Scripts\Activate.ps1`, lalu `pip install -r requirements.txt`.
+3. Buka **Terminal 1** di folder proyek, aktifkan `.venv`, lalu jalankan GUI. Jendela demo terbuka sendiri.
+   ```bash
+   source .venv/bin/activate
+   python gui_demo.py
+   ```
+   Terminal ini **jangan ditutup** selama merekam, cukup dikecilkan.
+4. Buka **Terminal 2** di folder yang sama untuk segmen E, dan aktifkan `.venv` juga. Perbesar hurufnya, lalu jalankan dua perintah ini sekali sebagai pemanasan:
+   ```bash
+   python -m pytest -q
+   python benchmark.py
+   ```
+   Setelah itu bersihkan layar dengan `clear` (di PowerShell: `cls`).
+5. Klik jendela demo, lalu tekan `F11` untuk layar penuh.
+6. Pastikan posisi awalnya benar: tab **1. Dasar ECC** aktif, tulisan **Selesai 0 dari 4** di bawah, dan tombol kanan bawah bertuliskan **Kalikan titik G**. Kalau belum, klik **Ulangi tab ini** di ketiga tab, lalu kembali ke tab 1.
+7. Matikan notifikasi komputer dan ponsel.
+
+## 3. Contekan operator
+
+Semua langkah GUI dijalankan dengan **tombol putih besar di kanan bawah** (di panel merah muda), atau tombol `→` di keyboard. Pilih salah satu saja. Tulisan pada tombol itu adalah langkah yang **akan** dijalankan.
+
+Total ada **16 kali tekan**:
+
+| Ke- | Tab | Tulisan di tombol kanan bawah | Lama animasi |
+|---|---|---|---|
+| 1 | 1. Dasar ECC | Kalikan titik G | 4 detik |
+| 2 | 1. Dasar ECC | Buat rahasia bersama | langsung |
+| 3 | 1. Dasar ECC | Coba bobol rahasia Alice | 1 detik |
+| 4 | 1. Dasar ECC | Beralih ke kurva sungguhan | langsung |
+| 5 | pindah tab | Lanjut: Kirim pesan | langsung |
+| 6 | 2. Kirim pesan | Buat kunci Alice dan Bob | langsung |
+| 7 | 2. Kirim pesan | Alice mengunci pesan | 3 detik |
+| 8 | 2. Kirim pesan | Bob membuka paket | 1 detik |
+| 9 | pindah tab | Lanjut: Serangan | langsung |
+| 10 | 3. Serangan | Eve membuka paket | 1 detik |
+| 11 | 3. Serangan | Eve menyamar jadi Alice | 1 detik |
+| 12 | 3. Serangan | Eve mengubah isi paket | 1 detik |
+| 13 | 3. Serangan | Eve menahan paket | 1 detik |
+| 14 | 3. Serangan | Eve mengirim ulang paket | 1 detik |
+| 15 | 3. Serangan | Eve mengganti kunci E | 1 detik |
+| 16 | 3. Serangan | Eve mengubah isi lagi | 1 detik |
+
+Setelah tekan ke-16, **jangan klik lagi**. Tombolnya berubah menjadi "Ulangi demo dari awal", dan mengkliknya menghapus semua hasil.
 
 ---
 
-## Narasi per segmen
+## 4. Skrip lengkap
 
-### [0:00–0:12] Pembuka (Slide S1)
-> "Halo, kami [nama] dan [nama]. Final project kami menerapkan Elliptic Curve Cryptography pada dua sistem: pengiriman pesan dan file terenkripsi, dan e-voting yang bisa diverifikasi."
+### A. Pembuka (0:00–0:20) · Slide pembuka
 
-### [0:12–0:52] Konsep ECC (Slide S2, lalu terminal `python demo.py --pause` bagian 1)
-> "ECC bekerja di atas finite field F-p: semua operasi dilakukan modulo bilangan prima. Titik-titik pada kurva y kuadrat sama dengan x kubik plus ax plus b, ditambah titik tak hingga, membentuk grup. Penjumlahan titik memakai gradien lambda, doubling memakai garis singgung, dan k kali P dihitung dengan double-and-add.
-> *(Enter)* Di kurva mainan modulo 17, 2G adalah (6,3), dan ECDH dari kedua sisi menghasilkan titik yang sama. Di kurva sekecil ini, mencari a dari A cukup 19 langkah. Di P-256 butuh sekitar 2 pangkat 128 operasi. Itulah ECDLP."
+**UCAPKAN (Khairul):**
+> "Halo, kami Muhammad Khairul Yahya, Muhammad Khosyi Syehab, dan Jofanka Al-Kautsar Pangestu Abady. Final project kami adalah secure messenger: aplikasi untuk mengirim pesan dan file rahasia lewat jaringan yang tidak aman. Intinya adalah Elliptic Curve Cryptography, atau ECC."
 
-### [0:52–1:15] Skema messenger (Slide S3)
-> "Untuk setiap pesan, Alice membuat kunci efemeral dan melakukan ECDH dengan kunci publik Bob. HKDF mengubah hasilnya menjadi kunci AES-256, AES-GCM mengenkripsi isi, dan ECDSA menandatangani paketnya. Jadi ECC dipakai untuk kesepakatan kunci dan tanda tangan, sedangkan datanya dienkripsi oleh AES."
-
-### [1:15–1:50] Demo messenger: normal (Enter → bagian 2–5)
-> "Kunci publik adalah d kali G. Double-and-add yang kami tulis sendiri menghasilkan kunci yang **identik** dengan library, lihat: True. Rahasia ECDH dari library dan dari hitungan kami juga sama. Ciphertext 61 byte, yaitu 45 byte pesan ditambah 16 byte tag GCM; tanda tangannya 71 byte. Bob memverifikasi lalu mendekripsi, dan file PDF 100 KB kembali identik byte per byte."
-
-### [1:50–2:25] Demo messenger: serangan (Enter → bagian 6)
-> "Ciphertext diubah satu bit: ditolak. Nama file diganti virus.exe: ditolak, karena header ikut ditandatangani. Eve memakai kunci privatnya sendiri: ditolak. Eve memalsukan pesan atas nama Alice: tanda tangannya tidak cocok. Paket lama dikirim ulang: terdeteksi sebagai replay. Titik di luar kurva juga ditolak."
-
-### [2:25–3:40] E-voting ECC ElGamal (Slide S4 ±25 s, lalu `python demo_evoting.py --pause`)
-> *(Slide S4)* "Sistem kedua adalah e-voting dengan ECC ElGamal. Suara 0 atau 1 dienkripsi menjadi kG dan mG plus kQ. Penjumlahan titik bersifat homomorfik: menjumlahkan ciphertext sama dengan mengenkripsi jumlah suaranya. Karena itu yang didekripsi hanya total, bukan surat suara individu. Kunci privatnya dibagi ke tiga trustee."
-> *(Enter, bagian 1)* "Tiga trustee mempublikasikan kunci beserta bukti Schnorr. Bukti ini mencegah trustee curang memilih kunci yang membatalkan kunci trustee lain.
-> *(Enter, bagian 2)* Setiap surat suara terlihat acak, sehingga Enc(0) dan Enc(1) tidak bisa dibedakan.
-> *(Enter, bagian 3)* Sekarang kecurangan. Memilih dua kali: ditolak. Pemilih tidak terdaftar: ditolak. Memberi nilai 5: zero-knowledge proof 0-atau-1 gagal. Memilih dua kandidat: bukti jumlah sama dengan satu gagal. Menyalin surat suara orang lain juga gagal, karena buktinya terikat pada identitas pemilih.
-> *(Enter, bagian 4–5)* Ciphertext dijumlahkan, lalu tiap trustee mendekripsi parsial hanya totalnya. Hasilnya 2, 3, 1, sama dengan pilihan asli. Siapa pun bisa memverifikasi hasil ini: True. Kalau panitia mengubah angkanya: False."
-
-### [3:40–4:05] Pengujian & ECC vs RSA
-> *(`python -m pytest -q`, dipercepat)* "Ada 47 uji otomatis, mencakup hukum grup, kecocokan dengan OpenSSL, dan semua skenario serangan pada kedua sistem. Semuanya lulus.
-> *(`python benchmark.py`)* Untuk keamanan 128 bit, ECC cukup 256 bit sedangkan RSA butuh 3072. Kunci publiknya 91 berbanding 422 byte, dan pembangkitan kuncinya ribuan kali lebih cepat."
-
-### [4:05–4:35] Analisis keamanan & keterbatasan
-> "Messenger kami memberi kerahasiaan, integritas, autentikasi, dan anti-replay; e-voting kami memberi kerahasiaan suara, validitas, dan hasil yang bisa diverifikasi publik. Tapi kami tidak mengklaim keamanan absolut. Pada messenger, bocornya kunci Bob membuka pesan lama. Pada e-voting, pemilih masih bisa membuktikan pilihannya ke pihak lain, sehingga belum tahan jual-beli suara. Jika satu trustee kehilangan kuncinya, tally gagal. Dan ECC rentan terhadap komputer kuantum."
-
-### [4:35–4:50] Penutup
-> "Kesimpulannya, ECC tidak hanya memberi kunci kecil dengan keamanan setara RSA, tetapi struktur grupnya juga memungkinkan komputasi atas data terenkripsi, seperti pada e-voting ini. Terima kasih."
+**KLIK:** di kalimat terakhir, pindah dari slide ke jendela demo (`Alt+Tab`).
 
 ---
 
-## Tips agar ≤ 5 menit
+### B. Tab "1. Dasar ECC" (0:20–1:30)
 
-* Latih sekali dengan stopwatch. Jika lewat 4:55, potong dulu kalimat bagian 2 e-voting, lalu kalimat terakhir segmen messenger normal.
-* Jangan membaca seluruh output; tunjuk baris `True`, `[OK]`, `[DITOLAK]`, dan grafik `###` dengan kursor atau zoom.
-* Rekam per segmen lalu gabungkan (OBS/Clipchamp). Segmen e-voting bisa direkam terpisah.
-* Nilai hex akan berbeda di setiap run karena kuncinya acak, dan itu normal. Angka 61 B, 65 B, 71 B (kadang 70 atau 72 B) serta hasil voting [2, 3, 1] selalu tetap.
+#### B1. Tekan ke-1: "Kalikan titik G" (0:20–0:40)
+
+**KLIK:** tombol kanan bawah **Kalikan titik G**, tepat saat Khairul mulai berbicara.
+
+**UCAPKAN (Khairul):**
+> "Semua berawal dari satu operasi: perkalian titik. Titik G dijumlahkan berulang kali pada kurva eliptik, dan semua hitungannya modulo bilangan prima. Ini kurva latihan modulo 17, supaya bisa dihitung manual. Lihat, hasilnya melompat-lompat tanpa pola yang jelas."
+
+**TUNJUK:** titik yang bergerak di papan kiri.
+**TUNGGU:** papan menampilkan **19G = O, titik tak hingga** dan tulisan bawah menjadi **Selesai 1 dari 4**.
+
+#### B2. Tekan ke-2: "Buat rahasia bersama" (0:40–1:00)
+
+**KLIK:** tombol **Buat rahasia bersama**.
+**TUNGGU:** titik **A**, **B**, dan **S** muncul di papan, dan ada centang hijau **Hasilnya sama**.
+
+**UCAPKAN (Khairul):**
+> "Inilah ECDH. Alice punya rahasia 3, Bob punya rahasia 9. Yang dikirim hanya titik A dan B. Alice menghitung a kali B, Bob menghitung b kali A, dan keduanya mendapat titik yang sama, yaitu 13 koma 7. Titik ini menjadi rahasia bersama, tanpa pernah dikirim."
+
+**TUNJUK, berurutan:** kolom **Dirahasiakan**, lalu **Dikirim terbuka**, lalu **Dihitung sendiri**.
+
+#### B3. Tekan ke-3: "Coba bobol rahasia Alice" (1:00–1:15)
+
+**KLIK:** tombol **Coba bobol rahasia Alice**.
+**TUNGGU:** tulisan **Ketemu a = 3 setelah 3 percobaan** di bagian ECDLP.
+
+**UCAPKAN (Khairul):**
+> "Penyerang yang melihat A harus mencari a. Ini disebut ECDLP. Di kurva kecil cukup tiga percobaan, tetapi di kurva P-256 yang kami pakai butuh sekitar 2 pangkat 128 operasi. Itulah dasar keamanannya."
+
+**TUNJUK:** baris hasil di bawah judul **Membobol rahasia Alice, ECDLP**.
+
+#### B4. Tekan ke-4: "Beralih ke kurva sungguhan" (1:15–1:30)
+
+**KLIK:** tombol **Beralih ke kurva sungguhan**.
+**TUNGGU:** centang hijau **Identik** di samping **Kurva sungguhan, P-256**.
+
+**UCAPKAN (Khairul):**
+> "Kami juga menulis sendiri perkalian titik ini. Pada P-256, hasil kode kami identik dengan OpenSSL. Jadi library-nya bukan kotak hitam bagi kami."
+
+**TUNJUK:** baris **Kode kami** dan **OpenSSL** yang isinya sama.
+
+---
+
+### C. Tab "2. Kirim pesan" (1:30–2:35)
+
+#### C1. Tekan ke-5 dan ke-6: pindah tab, lalu "Buat kunci Alice dan Bob" (1:30–1:45)
+
+**KLIK:** tombol **Lanjut: Kirim pesan**. Setelah tab berganti, tunggu 2 detik, lalu klik **Buat kunci Alice dan Bob**.
+**TUNGGU:** sidik kunci publik Alice dan Bob terisi, menggantikan tulisan "belum dibuat".
+
+**UCAPKAN (Khosyi):**
+> "Sekarang penerapannya. Alice ingin mengirim pesan ini ke Bob. Pertama, keduanya membuat pasangan kunci P-256. Kunci privat disimpan sendiri, kunci publik boleh dibagikan."
+
+**TUNJUK:** pesan di kotak **Alice menulis**, lalu sidik kunci di atas kotak Alice dan Bob.
+
+#### C2. Tekan ke-7: "Alice mengunci pesan" (1:45–2:15)
+
+**KLIK:** tombol **Alice mengunci pesan**. Isi kotak tengah muncul bertahap selama 3 detik.
+**TUNGGU:** keempat isi kotak **Yang terlihat di jaringan** terisi dan tombol kanan bawah menjadi **Bob membuka paket**.
+
+**UCAPKAN (Khosyi):**
+> "Saat Alice mengunci pesan, terjadi tiga hal. Pertama, ECDH: Alice membuat kunci sekali pakai E, lalu dari rahasia bersamanya dengan Bob diturunkan kunci AES lewat HKDF. Kedua, AES-256-GCM mengunci isi pesan. Ketiga, ECDSA: Alice menandatangani seluruh paket dengan kunci privatnya. Jadi ECC dipakai untuk menyepakati kunci dan tanda tangan, sedangkan isi pesannya dikunci AES. Penyadap hanya melihat angka acak ini."
+
+**TUNJUK, mengikuti narasi:** **Kunci sekali pakai E**, lalu **Pesan terkunci**, lalu **Tanda tangan Alice**, dan terakhir kembali ke angka acak di **Pesan terkunci**.
+
+> **Penting:** klik C3 paling lambat 5 menit setelah C2, karena paket memang kedaluwarsa setelah 5 menit.
+
+#### C3. Tekan ke-8: "Bob membuka paket" (2:15–2:35)
+
+**KLIK:** tombol **Bob membuka paket**.
+**TUNGGU:** jalur **Pemeriksaan Bob** penuh sampai centang hijau, dan pesan muncul di kotak **Bob membaca** dengan tulisan **Asli dari Alice**.
+
+**UCAPKAN (Khosyi):**
+> "Bob tidak langsung membuka paket. Ada enam pemeriksaan: apakah untuk Bob, asli dari Alice, masih baru, belum pernah diterima, kuncinya sah, dan isinya utuh. Semuanya lolos, jadi pesan terbuka dan sama persis dengan yang dikirim Alice."
+
+**TUNJUK:** gerakkan kursor dari kiri ke kanan di atas enam pemeriksaan, lalu ke pesan di kotak Bob.
+
+---
+
+### D. Tab "3. Serangan" (2:35–3:40)
+
+#### D1. Tekan ke-9: pindah tab (2:35–2:43)
+
+**KLIK:** tombol **Lanjut: Serangan**.
+**TUNGGU:** tujuh baris serangan muncul dengan jalur yang masih kosong.
+
+**UCAPKAN (Jofanka):**
+> "Sekarang kita uji. Eve adalah penyerang di jaringan. Kolom di atas adalah enam pemeriksaan Bob tadi."
+
+**TUNJUK:** judul enam kolom, dari kiri ke kanan.
+
+#### D2. Tekan ke-10 sampai ke-14: lima serangan utama (2:43–3:20)
+
+Satu klik untuk satu kalimat. **Klik dulu, baru kalimatnya diucapkan.** Sebelum klik berikutnya, tunggu tanda silang merah muncul di baris itu.
+
+| Tekan | KLIK | Silang berhenti di | UCAPKAN (Jofanka) |
+|---|---|---|---|
+| 10 | **Eve membuka paket** | Untuk Bob? | "Eve membuka paket dengan kuncinya sendiri: ditolak, karena paket dikunci untuk Bob." |
+| 11 | **Eve menyamar jadi Alice** | Asli dari Alice? | "Eve menyamar menjadi Alice: tanda tangannya tidak cocok dengan kunci publik Alice." |
+| 12 | **Eve mengubah isi paket** | Asli dari Alice? | "Isi paket diubah satu bit saja: tanda tangan Alice langsung tidak berlaku." |
+| 13 | **Eve menahan paket** | Masih baru? | "Paket ditahan satu jam: ditolak, karena hanya berlaku lima menit." |
+| 14 | **Eve mengirim ulang paket** | Belum pernah? | "Paket sah dikirim ulang, atau replay attack: ditolak, karena nomor pesannya sudah tercatat." |
+
+#### D3. Tekan ke-15 dan ke-16: lapisan kedua (3:20–3:40)
+
+**KLIK:** **Eve mengganti kunci E**, tunggu silang di kolom **Kunci E sah?**. Lalu klik **Eve mengubah isi lagi**, tunggu silang di kolom **Isi utuh?**.
+
+**UCAPKAN (Jofanka):**
+> "Bagaimana kalau tanda tangannya berhasil ditembus? Titik palsu tetap ditolak karena tidak ada di kurva. Isi yang diubah tetap ketahuan oleh tag AES-GCM. Jadi pertahanannya berlapis."
+
+**TUNJUK:** pola tangga dari silang paling atas sampai paling bawah.
+**JANGAN KLIK LAGI** di jendela demo setelah ini.
+
+---
+
+### E. Terminal 2 (3:40–4:05)
+
+**KLIK:** keluar dari layar penuh dengan `F11`, pindah ke **Terminal 2** (`Alt+Tab`), lalu jalankan:
+
+```bash
+python -m pytest -q
+python benchmark.py
+```
+
+Pengujian berjalan sekitar 17 detik. **Saat menyunting, potong atau percepat bagian menunggu ini.**
+**TUNGGU:** tulisan **47 passed**, lalu **Tabel 2** dari benchmark.
+
+**UCAPKAN (Khosyi):**
+> "Semua skenario tadi juga kami uji otomatis. Ada 47 pengujian di proyek kami, dan semuanya lulus. Dibandingkan RSA pada tingkat keamanan yang sama, ECC cukup memakai kunci 256 bit, sedangkan RSA 3072 bit. Ukuran kunci publiknya 91 berbanding 422 byte, dan pembuatan kuncinya ribuan kali lebih cepat."
+
+**TUNJUK:** **47 passed**, lalu baris **ECC P-256** dan **RSA-3072** di Tabel 2.
+
+---
+
+### F. Keterbatasan dan penutup (4:05–4:40)
+
+**KLIK:** kembali ke jendela demo (`Alt+Tab`) yang masih menampilkan tab **3. Serangan**. Di kalimat terakhir, pindah ke slide pembuka.
+
+**UCAPKAN (Jofanka):**
+> "Sistem ini tetap punya keterbatasan. Kalau kunci privat Bob bocor, pesan lamanya bisa dibuka. Kunci publik juga harus ditukar lewat jalur tepercaya, kalau tidak, penyerang bisa menyamar sejak awal. Selain itu, ECC tidak tahan terhadap komputer kuantum yang cukup besar.
+> Kesimpulannya, dengan ECDH dan ECDSA pada satu kurva, pesan menjadi rahasia, pengirimnya terbukti, dan perubahan sekecil apa pun terdeteksi. Terima kasih."
+
+**Kalimat tambahan (opsional, sekitar 7 detik)**, diucapkan sebelum "Terima kasih" bila laporan yang dikumpulkan masih memuat e-voting:
+> "Laporan kami juga memuat modul kedua, e-voting dengan ECC ElGamal pada kurva yang sama."
+
+---
+
+## 5. Kalau ada masalah saat merekam
+
+| Masalah | Yang dilakukan operator |
+|---|---|
+| Tombol `→` tidak bereaksi | Kursor masih di kotak pesan atau slider. Klik area kosong, lalu tekan lagi. |
+| Tombol bertuliskan "Sebentar…" | Animasi masih berjalan. Tunggu, jangan klik berulang. |
+| Muncul pesan "Paket sudah lebih dari 5 menit" | Klik **Alice mengunci pesan** lagi, lalu **Bob membuka paket**. |
+| Muncul pesan "Program gui_demo.py tidak merespons" | Terminal 1 tertutup. Aktifkan `.venv`, jalankan lagi `python gui_demo.py`, lalu pakai jendela yang baru. |
+| Salah klik di satu tab | Klik **Ulangi tab ini**. Hasil di tab lain tidak ikut terhapus. |
+| Salah bicara | Diam 2 detik, ulangi kalimatnya, lalu potong saat menyunting. Tidak perlu mengulang dari awal. |
+| Jendela demo tidak terbuka | Buka `http://localhost:8765` di browser, atau alamat yang tercetak di Terminal 1. |
+
+## 6. Tips merekam
+
+- **Rekam per segmen** (A sampai F), lalu gabungkan. Lebih mudah daripada satu kali rekam penuh.
+- Latihan sekali dengan stopwatch. Kalau lewat dari 4:55, potong dulu kalimat terakhir B1, lalu kalimat terakhir B4.
+- Gerakkan kursor perlahan dan berhenti di bagian yang sedang dibahas.
+- Angka acak seperti ciphertext dan sidik kunci berbeda setiap kali dijalankan. Itu normal. Yang selalu sama: titik A (10, 6), B (7, 6), S (13, 7), dan posisi berhenti setiap serangan.
+- Cara membaca istilah: ECDH "i-si-di-eich", ECDSA "i-si-di-es-ei", AES-GCM "ei-i-es ji-si-em", P-256 "pe dua lima enam".
+- Sebelum dikumpulkan, cek durasi akhir di bawah 5:00, suara terdengar jelas, dan tulisan terbaca di layar ponsel.
