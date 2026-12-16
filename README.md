@@ -1,9 +1,9 @@
 # ECC Secure Messenger — Final Project Kriptografi
 
 ## KELOMPOK
-Muhammad Khairul Yahya - 5027241092
-Muhammad Khosyi Syehab - 5027241089
-Jofanka Al-Kautsar Pangestu Abady - 5027241107
+- Muhammad Khairul Yahya - 5027241092
+- Muhammad Khosyi Syehab - 5027241089
+- Jofanka Al-Kautsar Pangestu Abady - 5027241107
 
 Pengiriman pesan & file terenkripsi dan bertanda tangan berbasis **Elliptic Curve Cryptography (NIST P-256)**:
 **ECDH efemeral → HKDF-SHA256 → AES-256-GCM**, ditandatangani **ECDSA-P256-SHA256**, dengan proteksi **replay** dan **kedaluwarsa**.
