@@ -23,7 +23,8 @@ Semua notasi dan rumus menggunakan kurva NIST P-256 (**secp256r1**).
 | `eccsecure/crypto_core.py` | Pembangkitan kunci, enkripsi/dekripsi, HKDF, AES-GCM, ECDSA, replay guard, dan pengecekan kesegaran |
 | `eccsecure/evoting.py` | ElGamal aditif, bukti 0/1, bukti jumlah satu, trustee, tally, dan verifikasi hasil |
 | `eccsecure/cli.py` | Perintah `keygen`, `encrypt`, dan `decrypt` |
-| `demo.py` | Demo messenger dan skenario serangan |
+| `gui_demo.py`, `gui/` | GUI demo messenger yang dipakai di video |
+| `demo.py` | Demo messenger dan skenario serangan versi terminal |
 | `demo_evoting.py` | Demo e-voting dan skenario kecurangan |
 | `benchmark.py` | Perbandingan ukuran dan kecepatan ECC dengan RSA |
 | `tests/test_ecc_math.py` | Pengujian operasi kurva |
@@ -408,11 +409,11 @@ Mengulang plaintext menggunakan kunci efemeral yang berbeda menghasilkan paket
 ciphertext yang berbeda.
 
 Ini memberikan sifat **per-pesan**. Namun jika kunci privat Bob jangka panjang
-kebocoran, pesan lama yang disimpan masih dapat didekripsi setelah penyerang
-memperoleh kunci efemeral publik dan menyelesaikan ECDH.
+bocor, pesan lama yang disimpan masih dapat didekripsi: kunci efemeral publik E ada
+di dalam paket, sehingga penyerang tinggal menghitung ECDH dengan kunci privat Bob.
 
-Istilah ini berbeda dengan *forward secrecy* penuh pada protokol seperti TLS
-Double Ratchet.
+Jadi sifat ini berbeda dengan *forward secrecy* penuh, seperti pada TLS 1.3
+(ECDHE, kunci efemeral di kedua sisi) atau Signal (Double Ratchet).
 
 ## B6. Paket JSON messenger
 
@@ -785,10 +786,10 @@ perhitungan tidak cocok dan hasil verifikasi menjadi `False`.
 
 ## D1. Persiapan awal
 
-Buka PowerShell dari folder proyek:
+Buka PowerShell, lalu masuk ke folder proyek (ganti dengan lokasi di laptopmu):
 
 ```powershell
-cd "C:\Users\ARUL\Documents\KULLYEAH\KRIPTO\FP"
+cd "C:\lokasi\folder\proyek"
 ```
 
 Buat dan aktifkan lingkungan Python:
@@ -815,14 +816,14 @@ Jalankan:
 python -m pytest -v
 ```
 
-Proyek memiliki 43 pengujian:
+Proyek memiliki 47 pengujian:
 
 - 6 pengujian ECC matematika.
-- 20 pengujian messenger.
-- 17 pengujian e-voting.
+- 22 pengujian messenger.
+- 19 pengujian e-voting.
 
 Urutan angka uji dapat berubah pada versi atau framework test, tetapi total
-fungsi uji proyek yang tercatat saat dokumen ini disusun adalah 43.
+fungsi uji proyek yang tercatat saat dokumen ini disusun adalah 47.
 
 Untuk ringkas:
 
@@ -832,7 +833,15 @@ python -m pytest -q
 
 ## D3. Demo messenger
 
-Demo otomatis:
+Demo utama, yang dipakai di video, adalah GUI:
+
+```powershell
+python gui_demo.py
+```
+
+Urutan klik dan narasinya ada di [03_SKRIP_VIDEO.md](03_SKRIP_VIDEO.md).
+
+Versi terminal tersedia sebagai cadangan. Demo otomatis:
 
 ```powershell
 python demo.py
@@ -1334,13 +1343,16 @@ autentikasi kunci, serangan man-in-the-middle masih mungkin.
 - Tidak ada mekanisme distribusi kunci publik tepercaya yang otomatis.
 - Messenger belum memberikan full forward secrecy.
 - E-voting belum anti-coercion.
-- Suara individu dapat dikaitkan dengan identitas pada sistem aplikasi.
+- Identitas pemilih yang ikut memilih terlihat lewat `voter_id`, tetapi pilihannya tidak.
 - Sistem rentan terhadap komputer kuantum karena semua skema ECC berbasis
   logaritma diskret dapat direduksi oleh Shor algorithm.
 
 ---
 
-# Bagian H — Script presentasi singkat
+# Bagian H — Ringkasan lisan
+
+Bagian ini untuk latihan menjelaskan proyek dan menjawab pertanyaan. Skrip video yang
+dipakai ada di [03_SKRIP_VIDEO.md](03_SKRIP_VIDEO.md).
 
 ## Pembuka
 
@@ -1383,8 +1395,8 @@ autentikasi kunci, serangan man-in-the-middle masih mungkin.
 - [ ] Virtual environment aktif.
 - [ ] Dependensi terpasang.
 - [ ] `python -m pytest -q` lulus.
-- [ ] `demo.py --pause` sudah dicoba.
-- [ ] `demo_evoting.py --pause` sudah dicoba.
+- [ ] `gui_demo.py` sudah dicoba sampai langkah terakhir.
+- [ ] `demo.py --pause` dan `demo_evoting.py --pause` sudah dicoba.
 - [ ] `benchmark.py` sudah dicoba.
 - [ ] Terminal terlihat jelas dan font cukup besar.
 - [ ] Sudah menghapus `seen_ids.json`, `paket.json`, dan folder `inbox` jika ingin ulang dari bersih.
