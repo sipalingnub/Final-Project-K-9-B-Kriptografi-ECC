@@ -1,7 +1,7 @@
 """
-Demo end-to-end untuk rekaman video.
+Demo messenger end-to-end di terminal.
   python demo.py           -> jalan terus
-  python demo.py --pause   -> berhenti tiap bagian (tekan Enter), cocok saat merekam
+  python demo.py --pause   -> berhenti tiap bagian (tekan Enter)
 """
 import base64
 import copy

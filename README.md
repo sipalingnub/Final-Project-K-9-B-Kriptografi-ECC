@@ -1,40 +1,32 @@
 # ECC Secure Messenger — Final Project Kriptografi
 
-## KELOMPOK
+## Kelompok
 - Muhammad Khairul Yahya - 5027241092
 - Muhammad Khosyi Syehab - 5027241089
 - Jofanka Al-Kautsar Pangestu Abady - 5027241107
 
 Pengiriman pesan & file terenkripsi dan bertanda tangan berbasis **Elliptic Curve Cryptography (NIST P-256)**:
 **ECDH efemeral → HKDF-SHA256 → AES-256-GCM**, ditandatangani **ECDSA-P256-SHA256**, dengan proteksi **replay** dan **kedaluwarsa**.
-Modul kedua: **e-voting ECC ElGamal** (enkripsi homomorfik + zero-knowledge proof + kunci terbagi ke 3 trustee).
 
 ## Struktur Folder
 
 ```
-FP/
 ├── eccsecure/
 │   ├── __init__.py
 │   ├── ecc_math.py      # Aritmetika kurva EDUKATIF: P+Q, 2P, kP (double-and-add), ECDLP brute force
 │   ├── crypto_core.py   # Inti sistem: key mgmt, encrypt/decrypt, ReplayGuard, tipe error keamanan
-│   ├── evoting.py       # E-voting ECC ElGamal: Enc(m)=(kG, mG+kQ), ZK proof 0/1 & jumlah=1, trustee, tally
 │   └── cli.py           # CLI: keygen / encrypt / decrypt
 ├── tests/
 │   ├── test_ecc_math.py     # 6 uji: hukum grup, ECDH & ECDLP mainan, kecocokan dengan OpenSSL
-│   ├── test_crypto_core.py  # 22 uji: normal, tampering, kunci salah, pemalsuan, replay, kedaluwarsa
-│   └── test_evoting.py      # 19 uji: homomorfisme, tally, suara curang, double vote, penyalinan suara, rogue-key
+│   └── test_crypto_core.py  # 22 uji: normal, tampering, kunci salah, pemalsuan, replay, kedaluwarsa
 ├── gui_demo.py          # GUI demo messenger di jendela sendiri (python gui_demo.py)
 ├── gui/index.html       # Tampilan GUI; kriptografinya dihitung eccsecure di Python
-├── demo.py              # Demo end-to-end untuk video (python demo.py --pause)
-├── demo_evoting.py      # Demo e-voting untuk video (python demo_evoting.py --pause)
+├── demo.py              # Demo messenger versi terminal
 ├── benchmark.py         # ECC vs RSA: ukuran kunci/tanda tangan & waktu
 ├── docs/
-│   ├── 01_KONSEP_ECC.md     # Ringkasan konsep untuk dipahami & dijelaskan ulang
 │   ├── 02_LAPORAN.md        # Laporan lengkap (sumber)
-│   ├── 02_LAPORAN.pdf       # Laporan siap kumpul
-│   ├── gambar/              # Gambar untuk laporan
-│   ├── 03_SKRIP_VIDEO.md    # Skrip narasi + time-breakdown (≤ 5 menit)
-│   └── 04_PANDUAN_DEMO_DAN_TEORI.md # Dasar teori, glosarium, algoritma, dan langkah demo
+│   ├── 02_LAPORAN.pdf       # Laporan (PDF)
+│   └── gambar/              # Gambar untuk laporan
 ├── requirements.txt
 └── pytest.ini
 ```
@@ -51,10 +43,9 @@ pip install -r requirements.txt
 ## Menjalankan
 
 ```bash
-python -m pytest -v          # 47 uji otomatis (±10–20 detik)
+python -m pytest -v          # 28 uji otomatis
 python gui_demo.py           # GUI demo: dasar ECC, kirim pesan, serangan
-python demo.py               # demo messenger (tambahkan --pause saat merekam video)
-python demo_evoting.py       # demo e-voting ECC ElGamal (±7 detik)
+python demo.py               # demo messenger di terminal (tambahkan --pause untuk berhenti di tiap bagian)
 python benchmark.py          # perbandingan ECC vs RSA
 ```
 

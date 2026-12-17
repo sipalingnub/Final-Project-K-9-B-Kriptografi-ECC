@@ -1,5 +1,5 @@
 """
-GUI demo secure messenger untuk video, di jendela sendiri. Seluruh kriptografi dihitung oleh paket eccsecure di Python.
+GUI demo secure messenger di jendela sendiri. Seluruh kriptografi dihitung oleh paket eccsecure di Python.
   python gui_demo.py                -> buka jendela demo (butuh Edge atau Chrome)
   python gui_demo.py --tab          -> buka sebagai tab browser biasa
   python gui_demo.py --no-browser   -> hanya cetak alamatnya

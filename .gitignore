@@ -1,7 +1,21 @@
+# Python
 __pycache__/
+*.pyc
 .pytest_cache/
 .venv/
+
+# Data lokal: kunci privat dan hasil uji coba
 keys/
 inbox/
 seen_ids.json
 paket*.json
+
+# Catatan internal tim
+docs/01_KONSEP_ECC.md
+docs/03_SKRIP_VIDEO.md
+docs/04_PANDUAN_DEMO_DAN_TEORI.md
+
+# Berkas di luar proyek ini
+Proposal*.pdf
+*.zip
+*.mp4
